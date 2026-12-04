@@ -1,4 +1,5 @@
 import fs from "fs";
+import os from "os";
 import path from "path";
 import crypto from "crypto";
 import type {
@@ -117,8 +118,12 @@ interface MockDbState {
   relayTickets?: Record<string, { encrypted: string; expiresAt: number }>;
 }
 
-const DB_PATH = path.join(process.cwd(), ".local-dev-db.json");
-const UPLOADS_DIR = path.join(process.cwd(), ".local-dev-uploads");
+const DB_PATH = process.env.VERCEL
+  ? path.join(os.tmpdir(), "campus-fest-dev-db.json")
+  : path.join(process.cwd(), ".local-dev-db.json");
+const UPLOADS_DIR = process.env.VERCEL
+  ? path.join(os.tmpdir(), "campus-fest-uploads")
+  : path.join(process.cwd(), ".local-dev-uploads");
 
 function createInitialState(): MockDbState {
   const now = new Date().toISOString();
@@ -360,18 +365,41 @@ function createInitialState(): MockDbState {
   };
 }
 
+const globalForMockDb = globalThis as unknown as {
+  __mockDbState?: MockDbState;
+};
+
 function readDb(): MockDbState {
-  if (!fs.existsSync(DB_PATH)) {
-    const initial = createInitialState();
-    fs.writeFileSync(DB_PATH, JSON.stringify(initial, null, 2), "utf8");
-    return initial;
+  if (fs.existsSync(DB_PATH)) {
+    try {
+      const raw = fs.readFileSync(DB_PATH, "utf8");
+      const parsed = JSON.parse(raw) as MockDbState;
+      globalForMockDb.__mockDbState = parsed;
+      return parsed;
+    } catch {
+      // Fall through to in-memory or initial state
+    }
   }
-  const raw = fs.readFileSync(DB_PATH, "utf8");
-  return JSON.parse(raw) as MockDbState;
+  if (process.env.VERCEL && globalForMockDb.__mockDbState) {
+    return globalForMockDb.__mockDbState;
+  }
+  const initial = createInitialState();
+  globalForMockDb.__mockDbState = initial;
+  try {
+    fs.writeFileSync(DB_PATH, JSON.stringify(initial, null, 2), "utf8");
+  } catch {
+    // Ignore write failure in read-only runtimes
+  }
+  return initial;
 }
 
 function writeDb(state: MockDbState) {
-  fs.writeFileSync(DB_PATH, JSON.stringify(state, null, 2), "utf8");
+  globalForMockDb.__mockDbState = state;
+  try {
+    fs.writeFileSync(DB_PATH, JSON.stringify(state, null, 2), "utf8");
+  } catch {
+    // Ignore write failure in read-only runtimes
+  }
 }
 
 function addAudit(

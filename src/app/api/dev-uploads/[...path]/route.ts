@@ -1,9 +1,12 @@
 import fs from "fs";
+import os from "os";
 import path from "path";
 import { NextResponse } from "next/server";
 import { getEnv } from "@/lib/env";
 
-const UPLOADS_ROOT = path.resolve(process.cwd(), ".local-dev-uploads");
+const UPLOADS_ROOT = process.env.VERCEL
+  ? path.resolve(os.tmpdir(), "campus-fest-uploads")
+  : path.resolve(process.cwd(), ".local-dev-uploads");
 
 export async function GET(
   _req: Request,

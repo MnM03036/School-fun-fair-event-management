@@ -1,4 +1,5 @@
 import fs from "fs";
+import os from "os";
 import path from "path";
 import type { EventRecord } from "@/lib/types";
 import { encryptString, decryptString } from "@/lib/crypto";
@@ -45,11 +46,10 @@ export function isEventActivityOpen(
 }
 
 const TICKET_KEY_PREFIX = "selfie_capture_ticket:";
-const LOCAL_TICKETS_PATH = path.join(
-  process.cwd(),
-  ".local-dev-uploads",
-  ".relay-tickets.json"
-);
+const BASE_UPLOADS_DIR = process.env.VERCEL
+  ? path.join(os.tmpdir(), "campus-fest-uploads")
+  : path.join(process.cwd(), ".local-dev-uploads");
+const LOCAL_TICKETS_PATH = path.join(BASE_UPLOADS_DIR, ".relay-tickets.json");
 
 type PersistedTicketsMap = Record<string, { encrypted: string; expiresAt: number }>;
 
