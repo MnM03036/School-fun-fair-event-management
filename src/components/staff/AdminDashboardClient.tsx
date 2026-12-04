@@ -26,6 +26,7 @@ import type {
   AuditLogRecord,
   EventRecord,
   StudentRecord,
+  StudentVerificationStatus,
   WinnerEntry,
 } from "@/lib/types";
 import type {
@@ -328,6 +329,21 @@ export function AdminDashboardClient({
   const canModerate = isSuper || roles.includes("moderator");
   const canDj = isSuper || roles.includes("dj_operator");
 
+  const studentById = new Map(data.students.map((st) => [st.id, st]));
+
+  const renderVerificationBadge = (status?: StudentVerificationStatus) => {
+    if (status === "verified") {
+      return <Badge tone="success">ID Verified</Badge>;
+    }
+    if (status === "rejected") {
+      return <Badge tone="danger">ID Rejected</Badge>;
+    }
+    if (status === "pending") {
+      return <Badge tone="warning">ID Pending — Verify with Coupon</Badge>;
+    }
+    return null;
+  };
+
   return (
     <div className="min-h-screen bg-slate-50 pb-16">
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
@@ -504,10 +520,17 @@ export function AdminDashboardClient({
         {tab === "students" && (
           <Card className="p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="flex items-center gap-2 font-[family-name:var(--font-display)] text-lg font-bold text-slate-900">
-                <Users className="h-5 w-5 text-indigo-600" />
-                Student Verification & Session Recovery
-              </h2>
+              <div>
+                <h2 className="flex items-center gap-2 font-[family-name:var(--font-display)] text-lg font-bold text-slate-900">
+                  <Users className="h-5 w-5 text-indigo-600" />
+                  Student Verification & Session Recovery
+                </h2>
+                <p className="mt-1 text-xs text-slate-500">
+                  Optional manual ID checks &amp; session recovery. Pending
+                  students are also automatically verified when their song or
+                  selfie coupon is approved.
+                </p>
+              </div>
               <div className="flex flex-wrap items-center gap-2">
                 <div className="relative">
                   <Search className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
@@ -633,92 +656,113 @@ export function AdminDashboardClient({
                   No song requests in this filter.
                 </p>
               ) : (
-                data.songRequests.map((song) => (
-                  <div
-                    key={song.id}
-                    className="flex flex-wrap items-center justify-between gap-3 py-3.5"
-                  >
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-bold text-slate-900">
-                          {song.song_title}
-                        </span>
-                        {song.artist && (
-                          <span className="text-xs text-slate-500">
-                            — {song.artist}
+                data.songRequests.map((song) => {
+                  const requester = studentById.get(song.student_id);
+                  const isIdPending =
+                    requester?.verification_status === "pending";
+                  return (
+                    <div
+                      key={song.id}
+                      className="flex flex-wrap items-center justify-between gap-3 py-3.5"
+                    >
+                      <div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-bold text-slate-900">
+                            {song.song_title}
                           </span>
+                          {song.artist && (
+                            <span className="text-xs text-slate-500">
+                              — {song.artist}
+                            </span>
+                          )}
+                          <Badge
+                            tone={
+                              song.approval_status === "approved"
+                                ? "success"
+                                : song.approval_status === "rejected"
+                                ? "danger"
+                                : "warning"
+                            }
+                          >
+                            {song.approval_status} • {song.playback_status}
+                          </Badge>
+                        </div>
+                        <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-600">
+                          <span>
+                            Requester:{" "}
+                            <strong className="text-slate-900">
+                              {song.student_name}
+                            </strong>{" "}
+                            ({song.student_class} • Roll{" "}
+                            <strong>{song.student_roll_number}</strong>)
+                          </span>
+                          <span>•</span>
+                          <strong>
+                            {song.coupons_required_snapshot} coupon(s)
+                          </strong>
+                          {renderVerificationBadge(
+                            requester?.verification_status
+                          )}
+                        </div>
+                        {song.dedication && (
+                          <p className="mt-0.5 text-xs italic text-slate-600">
+                            &ldquo;{song.dedication}&rdquo;
+                          </p>
                         )}
-                        <Badge
-                          tone={
-                            song.approval_status === "approved"
-                              ? "success"
-                              : song.approval_status === "rejected"
-                              ? "danger"
-                              : "warning"
-                          }
-                        >
-                          {song.approval_status} • {song.playback_status}
-                        </Badge>
                       </div>
-                      <p className="mt-0.5 text-xs text-slate-500">
-                        By {song.student_name} ({song.student_class}, Roll{" "}
-                        {song.student_roll_number}) •{" "}
-                        <strong>
-                          {song.coupons_required_snapshot} coupon(s)
-                        </strong>
-                      </p>
-                      {song.dedication && (
-                        <p className="mt-0.5 text-xs italic text-slate-600">
-                          &ldquo;{song.dedication}&rdquo;
-                        </p>
-                      )}
-                    </div>
 
-                    <div className="flex items-center gap-2">
-                      {song.approval_status === "pending" && canVerify && (
-                        <Button
-                          size="sm"
-                          variant="success"
-                          onClick={() =>
-                            apiAction(
-                              `/api/admin/song-requests/${song.id}/approve`,
-                              { method: "POST" },
-                              "Coupon collected & song added to DJ queue."
-                            )
-                          }
-                        >
-                          <Check className="h-3.5 w-3.5" />
-                          Collect {song.coupons_required_snapshot} Coupon & Approve
-                        </Button>
-                      )}
-                      {song.playback_status !== "currently_playing" &&
-                        song.playback_status !== "played" &&
-                        song.approval_status !== "rejected" && (
+                      <div className="flex items-center gap-2">
+                        {song.approval_status === "pending" && canVerify && (
                           <Button
                             size="sm"
-                            variant="outline"
-                            onClick={async () => {
-                              const reason = window.prompt(
-                                "Reason for rejecting this song request:"
-                              );
-                              if (!reason?.trim()) return;
-                              await apiAction(
-                                `/api/admin/song-requests/${song.id}/reject`,
-                                {
-                                  method: "POST",
-                                  headers: { "Content-Type": "application/json" },
-                                  body: JSON.stringify({ reason }),
-                                },
-                                "Song request rejected."
-                              );
-                            }}
+                            variant="success"
+                            onClick={() =>
+                              apiAction(
+                                `/api/admin/song-requests/${song.id}/approve`,
+                                { method: "POST" },
+                                isIdPending
+                                  ? "Student ID verified, coupon collected & song added to DJ queue."
+                                  : "Coupon collected & song added to DJ queue."
+                              )
+                            }
                           >
-                            Reject
+                            <Check className="h-3.5 w-3.5" />
+                            {isIdPending
+                              ? "Verify ID & Collect Coupon"
+                              : "Collect Coupon & Approve"}
                           </Button>
                         )}
+                        {song.playback_status !== "currently_playing" &&
+                          song.playback_status !== "played" &&
+                          song.approval_status !== "rejected" && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={async () => {
+                                const reason = window.prompt(
+                                  "Reason for rejecting this song request:"
+                                );
+                                if (!reason?.trim()) return;
+                                await apiAction(
+                                  `/api/admin/song-requests/${song.id}/reject`,
+                                  {
+                                    method: "POST",
+                                    headers: {
+                                      "Content-Type": "application/json",
+                                    },
+                                    body: JSON.stringify({ reason }),
+                                  },
+                                  "Song request rejected."
+                                );
+                              }}
+                            >
+                              Reject
+                            </Button>
+                          )}
+                      </div>
                     </div>
-                  </div>
-                ))
+                  );
+                })
               )}
             </div>
           </Card>
@@ -745,13 +789,18 @@ export function AdminDashboardClient({
                         auth.capture_token_expires_at &&
                         new Date(auth.capture_token_expires_at).getTime() <=
                           Date.now();
+                      const isUnlocked =
+                        auth.status === "ready_for_capture" && !expiredReady;
+                      const requester = studentById.get(auth.student_id);
+                      const isIdPending =
+                        requester?.verification_status === "pending";
                       return (
                         <div
                           key={auth.id}
                           className="flex flex-wrap items-center justify-between gap-3 py-3.5"
                         >
                           <div>
-                            <div className="flex items-center gap-2">
+                            <div className="flex flex-wrap items-center gap-2">
                               <span className="font-bold text-slate-900">
                                 {auth.student_name}
                               </span>
@@ -759,7 +808,7 @@ export function AdminDashboardClient({
                                 tone={
                                   auth.status === "consumed"
                                     ? "success"
-                                    : auth.status === "ready_for_capture"
+                                    : isUnlocked
                                     ? "indigo"
                                     : auth.status === "rejected"
                                     ? "danger"
@@ -768,11 +817,29 @@ export function AdminDashboardClient({
                               >
                                 {expiredReady ? "ticket expired" : auth.status}
                               </Badge>
+                              {isUnlocked && (
+                                <Badge tone="success">
+                                  Camera &amp; Upload Unlocked
+                                </Badge>
+                              )}
+                              {renderVerificationBadge(
+                                requester?.verification_status
+                              )}
                             </div>
                             <p className="mt-0.5 text-xs text-slate-500">
                               Roll {auth.student_roll_number} •{" "}
                               {auth.student_class} ({auth.student_department}) •{" "}
                               {auth.coupons_required_snapshot} coupons
+                              {isUnlocked && auth.capture_token_expires_at && (
+                                <>
+                                  {" "}
+                                  • Unlocked until{" "}
+                                  {formatTimeIST(
+                                    auth.capture_token_expires_at,
+                                    data.event.timezone
+                                  )}
+                                </>
+                              )}
                             </p>
                           </div>
 
@@ -787,12 +854,16 @@ export function AdminDashboardClient({
                                   apiAction(
                                     `/api/admin/selfie-authorizations/${auth.id}/approve`,
                                     { method: "POST" },
-                                    "Coupons collected & student camera unlocked for 15 min."
+                                    isIdPending
+                                      ? "Student ID verified, coupons collected & student camera unlocked for 15 min."
+                                      : "Coupons collected & student camera unlocked for 15 min."
                                   )
                                 }
                               >
                                 <Check className="h-3.5 w-3.5" />
-                                Collect {auth.coupons_required_snapshot} Coupons & Unlock
+                                {isIdPending
+                                  ? "Verify ID, Collect Coupons & Unlock"
+                                  : "Collect Coupons & Unlock Camera"}
                               </Button>
                             )}
                             {auth.status !== "consumed" &&

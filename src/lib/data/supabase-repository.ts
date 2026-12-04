@@ -397,8 +397,14 @@ export class SupabaseFestRepository implements FestRepository {
       .eq("id", studentId)
       .maybeSingle();
 
-    if (!student || student.verification_status !== "verified") {
-      throw new AppError("Student verification is required first", 403);
+    if (!student) {
+      throw new AppError("Student record not found", 404);
+    }
+    if (student.verification_status === "rejected") {
+      throw new AppError(
+        "Your registration was rejected by the verification desk.",
+        403
+      );
     }
 
     const { data, error } = await client
@@ -642,8 +648,14 @@ export class SupabaseFestRepository implements FestRepository {
           .maybeSingle(),
       ]);
 
-    if (!student || student.verification_status !== "verified") {
-      throw new AppError("Student verification is required first", 403);
+    if (!student) {
+      throw new AppError("Student record not found", 404);
+    }
+    if (student.verification_status === "rejected") {
+      throw new AppError(
+        "Your registration was rejected by the verification desk.",
+        403
+      );
     }
     if (existingSelfie) {
       throw new AppError("You have already submitted your selfie for this event", 409);

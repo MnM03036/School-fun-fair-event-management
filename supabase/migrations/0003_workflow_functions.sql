@@ -118,6 +118,7 @@ as $$
 declare
     r public.song_requests%rowtype;
     e public.events%rowtype;
+    st public.students%rowtype;
     v_next_position bigint;
 begin
     select * into e
@@ -140,16 +141,35 @@ begin
     if r.approval_status <> 'pending' then
         raise exception 'Song request is not pending approval';
     end if;
-    if not exists (
-        select 1 from public.students st
-         where st.event_id = r.event_id
-           and st.id = r.student_id
-           and st.verification_status = 'verified'
-    ) then
-        raise exception 'Student is not verified';
+
+    select * into st
+      from public.students
+     where event_id = r.event_id
+       and id = r.student_id
+       for update;
+    if not found then
+        raise exception 'Student record not found';
+    end if;
+    if st.verification_status = 'rejected' then
+        raise exception 'Student registration has been rejected';
     end if;
 
     perform set_config('app.actor_user_id', p_actor_user_id::text, true);
+
+    if st.verification_status = 'pending' then
+        update public.students
+           set verification_status = 'verified',
+               verified_by = p_actor_user_id,
+               verified_at = now(),
+               rejection_reason = null
+         where id = st.id
+         returning * into st;
+
+        insert into public.audit_logs(event_id, actor_user_id, action, entity_type, entity_id, details)
+        values (st.event_id, p_actor_user_id, 'student.verified', 'student', st.id,
+                jsonb_build_object('verification_status', st.verification_status,
+                                   'rejection_reason', st.rejection_reason));
+    end if;
 
     -- Persist the approval transition separately so the history timeline records
     -- Submitted -> Approved -> In queue, even though both updates commit together.
@@ -198,6 +218,7 @@ as $$
 declare
     a public.selfie_authorizations%rowtype;
     e public.events%rowtype;
+    st public.students%rowtype;
 begin
     select * into a from public.selfie_authorizations where id = p_authorization_id for update;
     if not found then raise exception 'Selfie authorization not found'; end if;
@@ -222,16 +243,35 @@ begin
        or p_token_expires_at is null or p_token_expires_at <= now() then
         raise exception 'Invalid or expired capture ticket';
     end if;
-    if not exists (
-        select 1 from public.students st
-         where st.event_id = a.event_id
-           and st.id = a.student_id
-           and st.verification_status = 'verified'
-    ) then
-        raise exception 'Student is not verified';
+
+    select * into st
+      from public.students
+     where event_id = a.event_id
+       and id = a.student_id
+       for update;
+    if not found then
+        raise exception 'Student record not found';
+    end if;
+    if st.verification_status = 'rejected' then
+        raise exception 'Student registration has been rejected';
     end if;
 
     perform set_config('app.actor_user_id', p_actor_user_id::text, true);
+
+    if st.verification_status = 'pending' then
+        update public.students
+           set verification_status = 'verified',
+               verified_by = p_actor_user_id,
+               verified_at = now(),
+               rejection_reason = null
+         where id = st.id
+         returning * into st;
+
+        insert into public.audit_logs(event_id, actor_user_id, action, entity_type, entity_id, details)
+        values (st.event_id, p_actor_user_id, 'student.verified', 'student', st.id,
+                jsonb_build_object('verification_status', st.verification_status,
+                                   'rejection_reason', st.rejection_reason));
+    end if;
 
     update public.selfie_authorizations
        set status = 'ready_for_capture',

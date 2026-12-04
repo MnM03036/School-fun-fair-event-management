@@ -6,6 +6,7 @@ import {
   Camera,
   CheckCircle2,
   Clock,
+  ImagePlus,
   RefreshCw,
   ShieldAlert,
   Ticket,
@@ -19,20 +20,95 @@ interface SelfieClientProps {
   event: PublicEventState;
 }
 
+const ALLOWED_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
+const MAX_IMAGE_BYTES = 12 * 1024 * 1024; // 12 MiB
+
+async function prepareImageForUpload(
+  file: File
+): Promise<{ blob: Blob; filename: string }> {
+  if (
+    ALLOWED_IMAGE_TYPES.has(file.type) &&
+    file.size > 0 &&
+    file.size <= MAX_IMAGE_BYTES
+  ) {
+    return { blob: file, filename: file.name || "selfie.jpg" };
+  }
+
+  if (!file.type.startsWith("image/") && !ALLOWED_IMAGE_TYPES.has(file.type)) {
+    throw new Error("Unsupported image type. Please choose a JPEG, PNG, or WebP image.");
+  }
+
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () =>
+        reject(new Error("Could not read this image file. Please try JPEG, PNG, or WebP."));
+      el.src = objectUrl;
+    });
+
+    const attempts: Array<{ maxDim: number; quality: number }> = [
+      { maxDim: 1600, quality: 0.86 },
+      { maxDim: 1080, quality: 0.76 },
+    ];
+
+    for (const { maxDim, quality } of attempts) {
+      const scale = Math.min(1, maxDim / Math.max(img.naturalWidth, img.naturalHeight));
+      const targetW = Math.max(1, Math.round(img.naturalWidth * scale));
+      const targetH = Math.max(1, Math.round(img.naturalHeight * scale));
+
+      const canvas = document.createElement("canvas");
+      canvas.width = targetW;
+      canvas.height = targetH;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) {
+        throw new Error("Unable to process image in this browser.");
+      }
+      ctx.drawImage(img, 0, 0, targetW, targetH);
+
+      const blob = await new Promise<Blob | null>((resolve) =>
+        canvas.toBlob(resolve, "image/jpeg", quality)
+      );
+      if (blob && blob.size > 0 && blob.size <= MAX_IMAGE_BYTES) {
+        return { blob, filename: "selfie.jpg" };
+      }
+    }
+
+    throw new Error("Image is still larger than 12 MB after compression. Please pick a smaller photo.");
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+}
+
 export function SelfieClient({ event }: SelfieClientProps) {
   const [me, setMe] = useState<StudentMePayload | null>(null);
   const [requesting, setRequesting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Live camera capture state
+  // Live camera & file upload capture state
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const capturedUrlRef = useRef<string | null>(null);
+
   const [cameraActive, setCameraActive] = useState(false);
   const [cameraError, setCameraError] = useState<string | null>(null);
   const [capturedUrl, setCapturedUrl] = useState<string | null>(null);
   const [capturedBlob, setCapturedBlob] = useState<Blob | null>(null);
+  const [capturedFilename, setCapturedFilename] = useState("selfie.jpg");
+  const [captureSource, setCaptureSource] = useState<"camera" | "upload">("camera");
+  const [preparingFile, setPreparingFile] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [uploadSuccess, setUploadSuccess] = useState(false);
+
+  const updatePreviewUrl = (nextUrl: string | null) => {
+    if (capturedUrlRef.current) {
+      URL.revokeObjectURL(capturedUrlRef.current);
+    }
+    capturedUrlRef.current = nextUrl;
+    setCapturedUrl(nextUrl);
+  };
 
   const stopCamera = () => {
     if (streamRef.current) {
@@ -45,9 +121,11 @@ export function SelfieClient({ event }: SelfieClientProps) {
   useEffect(() => {
     return () => {
       stopCamera();
-      if (capturedUrl) URL.revokeObjectURL(capturedUrl);
+      if (capturedUrlRef.current) {
+        URL.revokeObjectURL(capturedUrlRef.current);
+      }
     };
-  }, [capturedUrl]);
+  }, []);
 
   async function startCamera() {
     setCameraError(null);
@@ -104,9 +182,10 @@ export function SelfieClient({ event }: SelfieClientProps) {
     canvas.toBlob(
       (blob) => {
         if (!blob) return;
-        if (capturedUrl) URL.revokeObjectURL(capturedUrl);
+        setCaptureSource("camera");
+        setCapturedFilename("selfie.jpg");
         setCapturedBlob(blob);
-        setCapturedUrl(URL.createObjectURL(blob));
+        updatePreviewUrl(URL.createObjectURL(blob));
         stopCamera();
       },
       "image/jpeg",
@@ -114,11 +193,41 @@ export function SelfieClient({ event }: SelfieClientProps) {
     );
   }
 
+  async function handleFileSelected(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    if (me?.selfieAuthorization?.status !== "ready_for_capture" || !me.captureTicket) {
+      return;
+    }
+
+    setError(null);
+    setCameraError(null);
+    setPreparingFile(true);
+    try {
+      stopCamera();
+      const { blob, filename } = await prepareImageForUpload(file);
+      setCaptureSource("upload");
+      setCapturedFilename(filename);
+      setCapturedBlob(blob);
+      updatePreviewUrl(URL.createObjectURL(blob));
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Could not process selected image. Please use JPEG, PNG, or WebP."
+      );
+    } finally {
+      setPreparingFile(false);
+    }
+  }
+
   function handleRetake() {
-    if (capturedUrl) URL.revokeObjectURL(capturedUrl);
-    setCapturedUrl(null);
+    updatePreviewUrl(null);
     setCapturedBlob(null);
-    void startCamera();
+    if (captureSource === "camera") {
+      void startCamera();
+    }
   }
 
   async function handleRequestAuth() {
@@ -146,14 +255,21 @@ export function SelfieClient({ event }: SelfieClientProps) {
   }
 
   async function handleUploadFinal() {
-    if (!capturedBlob || !me?.selfieAuthorization?.id || !me.captureTicket) return;
+    if (
+      !capturedBlob ||
+      !me?.selfieAuthorization?.id ||
+      me.selfieAuthorization.status !== "ready_for_capture" ||
+      !me.captureTicket
+    ) {
+      return;
+    }
     setError(null);
     setUploading(true);
     try {
       const form = new FormData();
       form.append("authorizationId", me.selfieAuthorization.id);
       form.append("captureToken", me.captureTicket);
-      form.append("image", capturedBlob, "selfie.jpg");
+      form.append("image", capturedBlob, capturedFilename);
 
       const res = await fetch("/api/student/selfies", {
         method: "POST",
@@ -177,9 +293,12 @@ export function SelfieClient({ event }: SelfieClientProps) {
     }
   }
 
-  const isVerified = me?.signedIn && me.student?.verification_status === "verified";
+  const canParticipate =
+    Boolean(me?.signedIn && me.student?.verification_status !== "rejected");
   const auth = me?.selfieAuthorization;
   const submittedSelfie = me?.selfie;
+  const captureUnlocked =
+    auth?.status === "ready_for_capture" && Boolean(me?.captureTicket);
 
   return (
     <div className="space-y-5">
@@ -189,8 +308,8 @@ export function SelfieClient({ event }: SelfieClientProps) {
             {event.contest_title}
           </h2>
           <p className="text-sm text-slate-600">
-            One live-camera selfie per student. Published selfies go straight to
-            the public gallery for voting!
+            One selfie per student. Published selfies go straight to the public
+            gallery for voting!
           </p>
         </div>
         <Badge tone="indigo">
@@ -206,7 +325,7 @@ export function SelfieClient({ event }: SelfieClientProps) {
         onStatusLoaded={setMe}
       />
 
-      {isVerified && (
+      {canParticipate && (
         <Card className="p-5">
           {error && (
             <div className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-800">
@@ -266,9 +385,10 @@ export function SelfieClient({ event }: SelfieClientProps) {
                   )}
                   <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs leading-relaxed text-slate-600">
                     <strong className="text-slate-800">Contest Notice:</strong>{" "}
-                    Only live camera capture is allowed (no gallery uploads). Your
-                    full name, class, and selfie will be publicly visible in the
-                    gallery and post-event archive.
+                    Request your selfie slot below, then pay your coupons and
+                    show your college ID at the desk to unlock live camera or
+                    photo upload. Your full name, class, and selfie will be
+                    publicly visible in the gallery and post-event archive.
                   </div>
                   <Button
                     onClick={handleRequestAuth}
@@ -290,18 +410,19 @@ export function SelfieClient({ event }: SelfieClientProps) {
                   <p className="mt-1.5 text-sm text-amber-900">
                     Please hand{" "}
                     <strong>{auth.coupons_required_snapshot} physical coupons</strong>{" "}
-                    to the verification desk. Your camera will unlock here
-                    automatically once approved.
+                    and show your college ID at the desk. Camera &amp; photo
+                    upload will unlock here automatically once approved.
                   </p>
                 </div>
               ) : auth.status === "ready_for_capture" ? (
                 <div className="space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs text-emerald-900">
-                    <span className="font-semibold">
-                      Camera unlocked! Capture and submit your one final selfie.
-                    </span>
-                    {!me?.captureTicket && (
-                      <span className="text-amber-700">
+                    {captureUnlocked ? (
+                      <span className="font-semibold">
+                        Coupon Accepted — Camera &amp; Upload Unlocked!
+                      </span>
+                    ) : (
+                      <span className="font-semibold text-amber-800">
                         Ticket expired — ask desk to re-authorize.
                       </span>
                     )}
@@ -313,14 +434,40 @@ export function SelfieClient({ event }: SelfieClientProps) {
                     </div>
                   )}
 
-                  {!cameraActive && !capturedUrl && me?.captureTicket && (
-                    <Button onClick={startCamera} className="w-full" size="lg">
-                      <Camera className="h-5 w-5" />
-                      Open Live Camera
-                    </Button>
+                  {captureUnlocked && !cameraActive && !capturedUrl && (
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <Button onClick={startCamera} className="w-full" size="lg">
+                        <Camera className="h-5 w-5" />
+                        Open Live Camera
+                      </Button>
+
+                      <div>
+                        <input
+                          ref={fileInputRef}
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp"
+                          capture="user"
+                          onChange={handleFileSelected}
+                          className="hidden"
+                        />
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="lg"
+                          className="w-full"
+                          disabled={preparingFile}
+                          onClick={() => fileInputRef.current?.click()}
+                        >
+                          <ImagePlus className="h-5 w-5" />
+                          {preparingFile
+                            ? "Preparing Photo..."
+                            : "Take Photo / Upload Image"}
+                        </Button>
+                      </div>
+                    </div>
                   )}
 
-                  {cameraActive && (
+                  {captureUnlocked && cameraActive && (
                     <div className="space-y-3">
                       <div className="overflow-hidden rounded-2xl border border-slate-200 bg-black">
                         <video
@@ -341,7 +488,7 @@ export function SelfieClient({ event }: SelfieClientProps) {
                     </div>
                   )}
 
-                  {capturedUrl && (
+                  {captureUnlocked && capturedUrl && (
                     <div className="space-y-3">
                       <div className="overflow-hidden rounded-2xl border border-slate-200 bg-black">
                         <img
@@ -360,7 +507,7 @@ export function SelfieClient({ event }: SelfieClientProps) {
                           disabled={uploading}
                         >
                           <RefreshCw className="h-4 w-4" />
-                          Retake
+                          {captureSource === "camera" ? "Retake" : "Change Photo"}
                         </Button>
                         <Button
                           variant="success"

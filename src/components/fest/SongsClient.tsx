@@ -69,10 +69,20 @@ function getTimelineSteps(song: StudentSongWithHistory) {
 
 export function SongsClient({ event }: SongsClientProps) {
   const [me, setMe] = useState<StudentMePayload | null>(null);
+  const [refreshKey, setRefreshKey] = useState(0);
   const [songs, setSongs] = useState<StudentSongWithHistory[]>([]);
   const [songTitle, setSongTitle] = useState("");
   const [artist, setArtist] = useState("");
   const [dedication, setDedication] = useState("");
+
+  // Inline student registration fields (shown when not yet signed in)
+  const [fullName, setFullName] = useState("");
+  const [rollNumber, setRollNumber] = useState("");
+  const [collegeName, setCollegeName] = useState(event.college_name);
+  const [department, setDepartment] = useState("");
+  const [className, setClassName] = useState("");
+  const [phone, setPhone] = useState("");
+
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
@@ -109,6 +119,55 @@ export function SongsClient({ event }: SongsClientProps) {
     setSuccess(null);
     setSubmitting(true);
     try {
+      let currentMe = me;
+      if (!currentMe) {
+        const meRes = await fetch(
+          `/api/student/me?slug=${encodeURIComponent(event.slug)}`,
+          { cache: "no-store" }
+        );
+        if (meRes.ok) {
+          currentMe = (await meRes.json()) as StudentMePayload;
+          setMe(currentMe);
+        }
+      }
+
+      const needsRegistration = !currentMe?.signedIn;
+      if (needsRegistration) {
+        if (
+          !fullName.trim() ||
+          !rollNumber.trim() ||
+          !collegeName.trim() ||
+          !department.trim() ||
+          !className.trim() ||
+          !phone.trim()
+        ) {
+          setError("Please fill in your student registration details below.");
+          return;
+        }
+
+        const regRes = await fetch(
+          `/api/events/${event.slug}/students/register`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              fullName,
+              rollNumber,
+              collegeName,
+              department,
+              className,
+              phone,
+            }),
+          }
+        );
+        const regData = await regRes.json();
+        if (!regRes.ok) {
+          setError(regData.error || "Could not register student details");
+          return;
+        }
+        setRefreshKey((k) => k + 1);
+      }
+
       const res = await fetch("/api/student/song-requests", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -122,7 +181,7 @@ export function SongsClient({ event }: SongsClientProps) {
         setArtist("");
         setDedication("");
         setSuccess(
-          `Request submitted! Take ${event.song_coupon_cost} physical coupon(s) to the desk to queue it.`
+          `Request submitted! Take ${event.song_coupon_cost} physical coupon(s) to the desk to queue it — your ID will be checked there.`
         );
         await loadSongs();
       }
@@ -133,7 +192,10 @@ export function SongsClient({ event }: SongsClientProps) {
     }
   }
 
-  const isVerified = me?.signedIn && me.student?.verification_status === "verified";
+  const isRejected =
+    Boolean(me?.signedIn && me.student?.verification_status === "rejected");
+  const showInlineRegister = me !== null && !me.signedIn && event.status === "live";
+  const showTimeline = Boolean(me?.signedIn && !isRejected);
 
   return (
     <div className="space-y-5">
@@ -157,79 +219,169 @@ export function SongsClient({ event }: SongsClientProps) {
         defaultCollegeName={event.college_name}
         eventStatus={event.status}
         onStatusLoaded={setMe}
+        hideRegistrationWhenSignedOut
+        refreshKey={refreshKey}
       />
 
-      {isVerified && (
-        <>
-          <Card className="p-5">
-            <h3 className="flex items-center gap-2 font-[family-name:var(--font-display)] text-lg font-bold text-slate-900">
-              <Music2 className="h-5 w-5 text-indigo-600" />
-              Request a Track
-            </h3>
+      <Card className="p-5">
+        <h3 className="flex items-center gap-2 font-[family-name:var(--font-display)] text-lg font-bold text-slate-900">
+          <Music2 className="h-5 w-5 text-indigo-600" />
+          Request a Song
+        </h3>
 
-            {!event.activities.songOpen ? (
-              <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600">
-                Song request submissions are currently closed by the organizers.
+        {isRejected ? (
+          <div className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+            Your student verification was rejected. Please check with the
+            verification desk before submitting song requests.
+          </div>
+        ) : !event.activities.songOpen ? (
+          <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600">
+            Song request submissions are currently closed by the organizers.
+          </div>
+        ) : (
+          <form onSubmit={handleSubmit} className="mt-4 space-y-3.5">
+            {error && (
+              <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-800">
+                {error}
               </div>
-            ) : (
-              <form onSubmit={handleSubmit} className="mt-4 space-y-3.5">
-                {error && (
-                  <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-800">
-                    {error}
-                  </div>
-                )}
-                {success && (
-                  <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm text-emerald-800">
-                    {success}
-                  </div>
-                )}
-
-                <div>
-                  <Label htmlFor="songTitle">Song Title *</Label>
-                  <Input
-                    id="songTitle"
-                    required
-                    placeholder="e.g. Kesariya"
-                    value={songTitle}
-                    onChange={(e) => setSongTitle(e.target.value)}
-                  />
-                </div>
-
-                <div>
-                  <Label htmlFor="artist">Artist (optional)</Label>
-                  <Input
-                    id="artist"
-                    placeholder="e.g. Arijit Singh"
-                    value={artist}
-                    onChange={(e) => setArtist(e.target.value)}
-                  />
-                </div>
-
-                <div>
-                  <Label htmlFor="dedication">Dedication / Shoutout (optional)</Label>
-                  <Textarea
-                    id="dedication"
-                    rows={2}
-                    placeholder="e.g. Dedicated to 12th Sci-A!"
-                    value={dedication}
-                    onChange={(e) => setDedication(e.target.value)}
-                  />
-                </div>
-
-                <Button type="submit" className="w-full" disabled={submitting}>
-                  <Send className="h-4 w-4" />
-                  {submitting
-                    ? "Submitting..."
-                    : `Submit Request (${event.song_coupon_cost} Coupon)`}
-                </Button>
-              </form>
             )}
-          </Card>
+            {success && (
+              <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm text-emerald-800">
+                {success}
+              </div>
+            )}
 
-          <section className="space-y-3">
-            <h3 className="font-[family-name:var(--font-display)] text-lg font-bold text-slate-900">
-              Your Song Requests ({songs.length})
-            </h3>
+            <div>
+              <Label htmlFor="songTitle">Song Name *</Label>
+              <Input
+                id="songTitle"
+                required
+                placeholder="Enter song name (e.g. Kesariya)"
+                value={songTitle}
+                onChange={(e) => setSongTitle(e.target.value)}
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="artist">Artist (optional)</Label>
+              <Input
+                id="artist"
+                placeholder="Artist name (optional)"
+                value={artist}
+                onChange={(e) => setArtist(e.target.value)}
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="dedication">Dedication (optional)</Label>
+              <Textarea
+                id="dedication"
+                rows={2}
+                placeholder="Optional dedication or shoutout (e.g. For 12th Sci-A!)"
+                value={dedication}
+                onChange={(e) => setDedication(e.target.value)}
+              />
+            </div>
+
+            {showInlineRegister && (
+              <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
+                <div>
+                  <p className="text-xs font-bold text-slate-900">
+                    Your Details (One-time Registration)
+                  </p>
+                  <p className="text-xs text-slate-500">
+                    Registers you and submits your song in one click. Show your
+                    college ID when paying coupons at the desk.
+                  </p>
+                </div>
+
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <Label htmlFor="songRegFullName">Full Name *</Label>
+                    <Input
+                      id="songRegFullName"
+                      required
+                      placeholder="e.g. Aarav Deshmukh"
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                    />
+                  </div>
+
+                  <div>
+                    <Label htmlFor="songRegRollNumber">Roll Number *</Label>
+                    <Input
+                      id="songRegRollNumber"
+                      required
+                      placeholder="e.g. HG-204"
+                      value={rollNumber}
+                      onChange={(e) => setRollNumber(e.target.value)}
+                    />
+                  </div>
+
+                  <div className="sm:col-span-2">
+                    <Label htmlFor="songRegCollegeName">College Name *</Label>
+                    <Input
+                      id="songRegCollegeName"
+                      required
+                      value={collegeName}
+                      onChange={(e) => setCollegeName(e.target.value)}
+                    />
+                  </div>
+
+                  <div>
+                    <Label htmlFor="songRegDepartment">Department *</Label>
+                    <Input
+                      id="songRegDepartment"
+                      required
+                      placeholder="e.g. Science / Commerce / Arts"
+                      value={department}
+                      onChange={(e) => setDepartment(e.target.value)}
+                    />
+                  </div>
+
+                  <div>
+                    <Label htmlFor="songRegClassName">Class *</Label>
+                    <Input
+                      id="songRegClassName"
+                      required
+                      placeholder="e.g. 12th Sci-A"
+                      value={className}
+                      onChange={(e) => setClassName(e.target.value)}
+                    />
+                  </div>
+
+                  <div className="sm:col-span-2">
+                    <Label htmlFor="songRegPhone">Mobile Number *</Label>
+                    <Input
+                      id="songRegPhone"
+                      type="tel"
+                      required
+                      placeholder="10-digit or +91..."
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
+
+            <Button type="submit" className="w-full" disabled={submitting}>
+              <Send className="h-4 w-4" />
+              {submitting
+                ? "Submitting..."
+                : showInlineRegister
+                ? `Register & Submit Song (${event.song_coupon_cost} Coupon${event.song_coupon_cost > 1 ? "s" : ""})`
+                : `Submit Request (${event.song_coupon_cost} Coupon${event.song_coupon_cost > 1 ? "s" : ""})`}
+            </Button>
+          </form>
+        )}
+      </Card>
+
+      {showTimeline && (
+        <section className="space-y-3">
+          <h3 className="font-[family-name:var(--font-display)] text-lg font-bold text-slate-900">
+            Your Song Requests ({songs.length})
+          </h3>
 
             {songs.length === 0 ? (
               <Card className="p-6 text-center text-sm text-slate-500">
@@ -322,8 +474,7 @@ export function SongsClient({ event }: SongsClientProps) {
                 );
               })
             )}
-          </section>
-        </>
+        </section>
       )}
     </div>
   );

@@ -76,21 +76,37 @@ describe("Campus Fest End-to-End Workflows (Mock Repository)", () => {
       })
     ).rejects.toThrow();
 
-    // Unverified student cannot request songs
-    await expect(
-      repo.createSongRequest(event!.id, reg.student.id, {
-        songTitle: "Blocked Song",
-      })
-    ).rejects.toThrow();
+    // Pending student can immediately submit a song request without pre-verification
+    const song = await repo.createSongRequest(event!.id, reg.student.id, {
+      songTitle: "Apna Bana Le",
+      artist: "Arijit Singh",
+      dedication: "Fun Fair night!",
+    });
+    expect(song.coupons_required_snapshot).toBe(1);
 
-    // 2. Admin verifies student & issues recovery session
-    const verified = await repo.verifyStudentIdentity(
-      reg.student.id,
-      admin.userId,
-      true
+    // 2. Approving the song automatically verifies the pending student and logs student.verified
+    const approvedSong = await repo.approveSongRequest(song.id, admin.userId);
+    expect(approvedSong.approval_status).toBe("approved");
+    expect(approvedSong.playback_status).toBe("in_queue");
+    expect(approvedSong.queue_position).toBe(1);
+
+    const sessionAfterSongApproval = await repo.getStudentBySessionToken(
+      reg.rawToken
     );
-    expect(verified.verification_status).toBe("verified");
+    expect(sessionAfterSongApproval?.student.verification_status).toBe(
+      "verified"
+    );
+    expect(sessionAfterSongApproval?.student.verified_by).toBe(admin.userId);
+    expect(sessionAfterSongApproval?.student.verified_at).toBeTruthy();
 
+    const logsAfterSongApproval = await repo.listAuditLogs(event!.id, 10);
+    expect(
+      logsAfterSongApproval.some(
+        (l) => l.action === "student.verified" && l.entity_id === reg.student.id
+      )
+    ).toBe(true);
+
+    // Issue recovery session for verified student
     const recovery = await repo.issueStudentRecoverySession(
       event!.id,
       reg.student.id,
@@ -100,21 +116,9 @@ describe("Campus Fest End-to-End Workflows (Mock Repository)", () => {
       recovery.rawToken
     );
     expect(recoveredSession?.student.id).toBe(reg.student.id);
+    expect(recoveredSession?.student.verification_status).toBe("verified");
 
-    // 3. Song request -> approve -> DJ queue -> reorder -> play
-    const song = await repo.createSongRequest(event!.id, reg.student.id, {
-      songTitle: "Apna Bana Le",
-      artist: "Arijit Singh",
-      dedication: "Fun Fair night!",
-    });
-    expect(song.coupons_required_snapshot).toBe(1);
-
-    const approvedSong = await repo.approveSongRequest(song.id, admin.userId);
-    expect(approvedSong.approval_status).toBe("approved");
-    expect(approvedSong.playback_status).toBe("in_queue");
-    expect(approvedSong.queue_position).toBe(1);
-
-    // Finish seeded currently playing song first, then play new song
+    // 3. Finish seeded currently playing song first, then play new song
     const djStateBefore = await repo.getDjQueue(event!.id);
     if (djStateBefore.currentlyPlaying) {
       await repo.markSongPlayed(djStateBefore.currentlyPlaying.id, dj.userId);
@@ -199,6 +203,96 @@ describe("Campus Fest End-to-End Workflows (Mock Repository)", () => {
       repo.createSongRequest(event!.id, reg.student.id, {
         songTitle: "After Archive",
       })
+    ).rejects.toThrow();
+  });
+
+  it("allows pending students to request selfie auth, auto-verifies on approval, preserves capture ticket across HMR, and blocks rejected students", async () => {
+    const repo = new MockFestRepository();
+    const event = await repo.getEventBySlug("fun-fair");
+    expect(event).not.toBeNull();
+
+    const admin = await repo.devAdminSignIn!("admin@hillgreen.edu", "admin1234");
+
+    // Pending student immediately requests selfie authorization
+    const pendingReg = await repo.registerStudent(event!.id, {
+      fullName: "Rohan Patil",
+      rollNumber: "HG-601",
+      collegeName: "Hillgreen High School and Jr. College",
+      department: "Commerce",
+      className: "12th Com-A",
+      phone: "9822003344",
+    });
+    expect(pendingReg.student.verification_status).toBe("pending");
+
+    const auth = await repo.requestSelfieAuthorization(
+      event!.id,
+      pendingReg.student.id
+    );
+    expect(auth.status).toBe("requested");
+
+    // Admin approves selfie coupon -> student is auto-verified and ticket is persisted
+    await repo.approveSelfieAuthorization(auth.id, admin.userId);
+
+    // Simulate Next.js HMR reload clearing globalThis in-memory ephemeral store
+    const g = globalThis as unknown as {
+      __ephemeralStore?: Map<string, { value: string; expiresAt: number }>;
+    };
+    g.__ephemeralStore?.clear();
+
+    const me = await repo.getStudentBySessionToken(pendingReg.rawToken);
+    expect(me?.student.verification_status).toBe("verified");
+    expect(me?.student.verified_by).toBe(admin.userId);
+    expect(me?.student.verified_at).toBeTruthy();
+    expect(me?.captureTicket).toBeTruthy();
+    expect(await readRelayCaptureTicket(auth.id)).toBe(me?.captureTicket);
+
+    const logs = await repo.listAuditLogs(event!.id, 10);
+    expect(
+      logs.some(
+        (l) =>
+          l.action === "student.verified" && l.entity_id === pendingReg.student.id
+      )
+    ).toBe(true);
+
+    // Rejected student is blocked from creating requests AND pending requests cannot be approved once rejected
+    const rejectedReg = await repo.registerStudent(event!.id, {
+      fullName: "Kiran More",
+      rollNumber: "HG-602",
+      collegeName: "Hillgreen High School and Jr. College",
+      department: "Arts",
+      className: "11th Arts-A",
+      phone: "9822004455",
+    });
+    const pendingSong = await repo.createSongRequest(
+      event!.id,
+      rejectedReg.student.id,
+      { songTitle: "Pending Track" }
+    );
+    const pendingAuth = await repo.requestSelfieAuthorization(
+      event!.id,
+      rejectedReg.student.id
+    );
+
+    await repo.verifyStudentIdentity(
+      rejectedReg.student.id,
+      admin.userId,
+      false,
+      "Invalid ID card"
+    );
+
+    await expect(
+      repo.createSongRequest(event!.id, rejectedReg.student.id, {
+        songTitle: "Blocked Song",
+      })
+    ).rejects.toThrow();
+    await expect(
+      repo.requestSelfieAuthorization(event!.id, rejectedReg.student.id)
+    ).rejects.toThrow();
+    await expect(
+      repo.approveSongRequest(pendingSong.id, admin.userId)
+    ).rejects.toThrow();
+    await expect(
+      repo.approveSelfieAuthorization(pendingAuth.id, admin.userId)
     ).rejects.toThrow();
   });
 });

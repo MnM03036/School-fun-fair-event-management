@@ -39,6 +39,8 @@ interface StudentGateCardProps {
   defaultCollegeName: string;
   eventStatus: "draft" | "live" | "archived";
   onStatusLoaded?: (data: StudentMePayload) => void;
+  hideRegistrationWhenSignedOut?: boolean;
+  refreshKey?: number;
 }
 
 export function StudentGateCard({
@@ -46,6 +48,8 @@ export function StudentGateCard({
   defaultCollegeName,
   eventStatus,
   onStatusLoaded,
+  hideRegistrationWhenSignedOut = false,
+  refreshKey = 0,
 }: StudentGateCardProps) {
   const [me, setMe] = useState<StudentMePayload | null>(null);
   const [loading, setLoading] = useState(true);
@@ -68,7 +72,15 @@ export function StudentGateCard({
         const data = (await res.json()) as StudentMePayload;
         setMe(data);
         onStatusLoaded?.(data);
+      } else {
+        const fallback: StudentMePayload = { signedIn: false };
+        setMe((prev) => prev ?? fallback);
+        onStatusLoaded?.(fallback);
       }
+    } catch {
+      const fallback: StudentMePayload = { signedIn: false };
+      setMe((prev) => prev ?? fallback);
+      onStatusLoaded?.(fallback);
     } finally {
       setLoading(false);
     }
@@ -81,7 +93,7 @@ export function StudentGateCard({
     }, 4500);
     return () => clearInterval(interval);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [eventSlug]);
+  }, [eventSlug, refreshKey]);
 
   async function handleRegister(e: React.FormEvent) {
     e.preventDefault();
@@ -114,6 +126,7 @@ export function StudentGateCard({
   }
 
   if (loading) {
+    if (hideRegistrationWhenSignedOut) return null;
     return (
       <Card className="p-5">
         <div className="h-5 w-40 animate-pulse rounded bg-slate-200" />
@@ -146,7 +159,7 @@ export function StudentGateCard({
           {st.verification_status === "pending" && (
             <Badge tone="warning">
               <Clock className="h-3.5 w-3.5" />
-              Pending ID Check
+              Registered — Verify at Coupon Desk
             </Badge>
           )}
           {st.verification_status === "rejected" && (
@@ -159,8 +172,9 @@ export function StudentGateCard({
 
         {st.verification_status === "pending" && (
           <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900">
-            Show your physical college ID card at the verification desk. This
-            screen updates automatically once an admin verifies you.
+            You&apos;re registered and can submit song requests or request a
+            selfie entry right away. Your physical college ID will be checked
+            when you pay coupons at the desk.
           </div>
         )}
 
@@ -187,15 +201,20 @@ export function StudentGateCard({
     );
   }
 
+  if (hideRegistrationWhenSignedOut) {
+    return null;
+  }
+
   return (
     <Card className="p-5">
       <div className="mb-4">
         <h2 className="font-[family-name:var(--font-display)] text-lg font-bold text-slate-900">
-          Student Registration & ID Check
+          Student Registration &amp; ID Check
         </h2>
         <p className="mt-1 text-sm text-slate-600">
-          Register once with your college details, then show your physical ID at
-          the verification desk to unlock song requests and the selfie contest.
+          Register once with your college details to submit song requests and
+          enter the selfie contest. Your physical ID will be checked when you
+          pay coupons at the desk.
         </p>
       </div>
 

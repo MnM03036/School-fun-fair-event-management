@@ -17,7 +17,12 @@ import type {
   VoterSessionContext,
   WinnerEntry,
 } from "@/lib/types";
-import { generateOpaqueToken, sha256Hex } from "@/lib/crypto";
+import {
+  decryptString,
+  encryptString,
+  generateOpaqueToken,
+  sha256Hex,
+} from "@/lib/crypto";
 import {
   clearRelayCaptureTicket,
   isEventActivityOpen,
@@ -109,6 +114,7 @@ interface MockDbState {
   winners: MockWinner[];
   auditLogs: AuditLogRecord[];
   nextAuditId: number;
+  relayTickets?: Record<string, { encrypted: string; expiresAt: number }>;
 }
 
 const DB_PATH = path.join(process.cwd(), ".local-dev-db.json");
@@ -350,6 +356,7 @@ function createInitialState(): MockDbState {
       },
     ],
     nextAuditId: 2,
+    relayTickets: {},
   };
 }
 
@@ -399,6 +406,53 @@ function hasRole(
       r.event_id === eventId &&
       r.user_id === userId &&
       allowed.includes(r.role)
+  );
+}
+
+function assertStudentNotRejected(
+  state: MockDbState,
+  eventId: string,
+  studentId: string
+): StudentRecord {
+  const student = state.students.find(
+    (s) => s.event_id === eventId && s.id === studentId
+  );
+  if (!student) {
+    throw new AppError("Student record not found", 404);
+  }
+  if (student.verification_status === "rejected") {
+    throw new AppError(
+      "Your registration was rejected by the verification desk.",
+      403
+    );
+  }
+  return student;
+}
+
+function autoVerifyPendingStudent(
+  state: MockDbState,
+  student: StudentRecord,
+  actorUserId: string,
+  now: string
+): void {
+  if (student.verification_status !== "pending") return;
+  student.verification_status = "verified";
+  student.verified_by = actorUserId;
+  student.verified_at = now;
+  student.rejection_reason = null;
+  student.updated_at = now;
+
+  addAudit(
+    state,
+    student.event_id,
+    actorUserId,
+    "student.verified",
+    "student",
+    student.id,
+    {
+      verification_status: student.verification_status,
+      rejection_reason: student.rejection_reason,
+    }
   );
 }
 
@@ -599,6 +653,12 @@ export class MockFestRepository implements FestRepository {
       new Date(selfieAuthorization.capture_token_expires_at).getTime() > now
     ) {
       captureTicket = await readRelayCaptureTicket(selfieAuthorization.id);
+      if (!captureTicket) {
+        const persisted = db.relayTickets?.[selfieAuthorization.id];
+        if (persisted && persisted.expiresAt > now) {
+          captureTicket = decryptString(persisted.encrypted);
+        }
+      }
     }
 
     const selfie =
@@ -744,12 +804,7 @@ export class MockFestRepository implements FestRepository {
     if (!isEventActivityOpen(event, "song")) {
       throw new AppError("Song requests are currently closed", 403);
     }
-    const student = db.students.find(
-      (s) => s.event_id === eventId && s.id === studentId
-    );
-    if (!student || student.verification_status !== "verified") {
-      throw new AppError("Student verification is required before requesting songs", 403);
-    }
+    assertStudentNotRejected(db, eventId, studentId);
 
     const now = new Date().toISOString();
     const record: SongRequestRecord = {
@@ -860,12 +915,18 @@ export class MockFestRepository implements FestRepository {
     if (r.approval_status !== "pending") {
       throw new AppError("Song request is not pending approval", 409);
     }
-    const st = db.students.find((s) => s.id === r.student_id);
-    if (!st || st.verification_status !== "verified") {
-      throw new AppError("Student is not verified", 409);
+    const st = db.students.find(
+      (s) => s.event_id === r.event_id && s.id === r.student_id
+    );
+    if (!st) {
+      throw new AppError("Student record not found", 404);
+    }
+    if (st.verification_status === "rejected") {
+      throw new AppError("Student registration has been rejected", 409);
     }
 
     const now = new Date().toISOString();
+    autoVerifyPendingStudent(db, st, actorUserId, now);
     r.coupon_received_at = now;
     r.coupon_received_by = actorUserId;
     r.approval_status = "approved";
@@ -1210,12 +1271,7 @@ export class MockFestRepository implements FestRepository {
     if (!isEventActivityOpen(event, "selfie")) {
       throw new AppError("Selfie contest submissions are currently closed", 403);
     }
-    const student = db.students.find(
-      (s) => s.event_id === eventId && s.id === studentId
-    );
-    if (!student || student.verification_status !== "verified") {
-      throw new AppError("Student verification is required first", 403);
-    }
+    assertStudentNotRejected(db, eventId, studentId);
     const existingSelfie = db.selfies.find(
       (sf) => sf.event_id === eventId && sf.student_id === studentId
     );
@@ -1316,10 +1372,22 @@ export class MockFestRepository implements FestRepository {
       throw new AppError("The current capture ticket has not expired yet", 409);
     }
 
+    const st = db.students.find(
+      (s) => s.event_id === auth.event_id && s.id === auth.student_id
+    );
+    if (!st) {
+      throw new AppError("Student record not found", 404);
+    }
+    if (st.verification_status === "rejected") {
+      throw new AppError("Student registration has been rejected", 409);
+    }
+
     const rawToken = generateOpaqueToken(24);
     const ttlSeconds = 15 * 60;
     const expiresAt = new Date(Date.now() + ttlSeconds * 1000);
     const now = new Date().toISOString();
+
+    autoVerifyPendingStudent(db, st, actorUserId, now);
 
     auth.status = "ready_for_capture";
     auth.coupon_received_at = auth.coupon_received_at ?? now;
@@ -1333,6 +1401,11 @@ export class MockFestRepository implements FestRepository {
     auth.rejection_reason = null;
     auth.updated_at = now;
 
+    db.relayTickets = db.relayTickets ?? {};
+    db.relayTickets[auth.id] = {
+      encrypted: encryptString(rawToken),
+      expiresAt: expiresAt.getTime(),
+    };
     await storeRelayCaptureTicket(auth.id, rawToken, ttlSeconds);
 
     addAudit(
@@ -1380,6 +1453,9 @@ export class MockFestRepository implements FestRepository {
     auth.rejected_at = now;
     auth.rejection_reason = reason.trim();
     auth.updated_at = now;
+    if (db.relayTickets) {
+      delete db.relayTickets[auth.id];
+    }
     await clearRelayCaptureTicket(auth.id);
 
     addAudit(
@@ -1469,6 +1545,9 @@ export class MockFestRepository implements FestRepository {
     auth.consumed_at = now;
     auth.updated_at = now;
 
+    if (db.relayTickets) {
+      delete db.relayTickets[auth.id];
+    }
     await clearRelayCaptureTicket(auth.id);
     addAudit(db, params.eventId, null, "selfie.submitted", "selfie", selfie.id, {
       student_id: params.studentId,
