@@ -129,8 +129,8 @@ export function StudentGateCard({
     if (hideRegistrationWhenSignedOut) return null;
     return (
       <Card className="p-5">
-        <div className="h-5 w-40 animate-pulse rounded bg-slate-200" />
-        <div className="mt-3 h-4 w-72 animate-pulse rounded bg-slate-100" />
+        <div className="h-5 w-40 animate-pulse rounded bg-[#e5dccf]" />
+        <div className="mt-3 h-4 w-72 animate-pulse rounded bg-[#f6efe5]" />
       </Card>
     );
   }
@@ -142,10 +142,12 @@ export function StudentGateCard({
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
-              <UserCheck className="h-5 w-5 text-indigo-600" />
-              <h2 className="font-bold text-slate-900">{st.full_name}</h2>
+              <UserCheck className="h-5 w-5 text-[#3b1d7a]" />
+              <h2 className="font-[family-name:var(--font-display)] font-bold tracking-tight text-[#251052]">
+                {st.full_name}
+              </h2>
             </div>
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-xs text-[#6b5e7b]">
               {st.class_name} • {st.department} • Roll No: {st.roll_number}
             </p>
           </div>
@@ -171,7 +173,7 @@ export function StudentGateCard({
         </div>
 
         {st.verification_status === "pending" && (
-          <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900">
+          <div className="mt-3 rounded-2xl border border-[#d99b00]/30 bg-[#fff4d1]/70 px-3.5 py-2.5 text-xs text-[#6d4800]">
             You&apos;re registered and can submit song requests or request a
             selfie entry right away. Your physical college ID will be checked
             when you pay coupons at the desk.
@@ -179,7 +181,7 @@ export function StudentGateCard({
         )}
 
         {st.verification_status === "rejected" && (
-          <div className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-900">
+          <div className="mt-3 rounded-2xl border border-[#ee4d48]/30 bg-[#fde8e8] px-3.5 py-2.5 text-xs text-[#a3221e]">
             Verification rejected
             {st.rejection_reason ? `: ${st.rejection_reason}` : "."} Please
             check with the verification desk.
@@ -192,8 +194,10 @@ export function StudentGateCard({
   if (eventStatus !== "live") {
     return (
       <Card className="p-5">
-        <h2 className="font-bold text-slate-900">Student Registration Closed</h2>
-        <p className="mt-1 text-sm text-slate-600">
+        <h2 className="font-[family-name:var(--font-display)] font-bold tracking-tight text-[#251052]">
+          Student Registration Closed
+        </h2>
+        <p className="mt-1 text-sm text-[#554472]">
           Student registration is only available while the event is live. You can
           still browse the public gallery and leaderboard.
         </p>
@@ -208,10 +212,10 @@ export function StudentGateCard({
   return (
     <Card className="p-5">
       <div className="mb-4">
-        <h2 className="font-[family-name:var(--font-display)] text-lg font-bold text-slate-900">
+        <h2 className="font-[family-name:var(--font-display)] text-lg font-bold tracking-tight text-[#251052]">
           Student Registration &amp; ID Check
         </h2>
-        <p className="mt-1 text-sm text-slate-600">
+        <p className="mt-1 text-sm text-[#554472]">
           Register once with your college details to submit song requests and
           enter the selfie contest. Your physical ID will be checked when you
           pay coupons at the desk.
@@ -219,7 +223,7 @@ export function StudentGateCard({
       </div>
 
       {error && (
-        <div className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-800">
+        <div className="mb-4 rounded-2xl border border-[#ee4d48]/30 bg-[#fde8e8] px-3.5 py-2.5 text-sm text-[#a3221e]">
           {error}
         </div>
       )}
@@ -295,7 +299,7 @@ export function StudentGateCard({
           <Button type="submit" className="w-full" disabled={submitting}>
             {submitting ? "Submitting..." : "Register & Get Verification Pass"}
           </Button>
-          <p className="mt-2 text-center text-xs text-slate-500">
+          <p className="mt-2 text-center text-xs text-[#6b5e7b]">
             Lost your browser session later? Ask an admin at the verification
             desk for a recovery QR link.
           </p>

@@ -201,10 +201,10 @@ export function SongsClient({ event }: SongsClientProps) {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold text-slate-900">
+          <h2 className="font-[family-name:var(--font-display)] text-2xl font-extrabold tracking-tight text-[#251052]">
             Song Requests
           </h2>
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-[#554472]">
             Submit a track for the DJ booth and track your request status live.
           </p>
         </div>
@@ -224,29 +224,29 @@ export function SongsClient({ event }: SongsClientProps) {
       />
 
       <Card className="p-5">
-        <h3 className="flex items-center gap-2 font-[family-name:var(--font-display)] text-lg font-bold text-slate-900">
-          <Music2 className="h-5 w-5 text-indigo-600" />
+        <h3 className="flex items-center gap-2 font-[family-name:var(--font-display)] text-lg font-bold tracking-tight text-[#251052]">
+          <Music2 className="h-5 w-5 text-[#3b1d7a]" />
           Request a Song
         </h3>
 
         {isRejected ? (
-          <div className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+          <div className="mt-3 rounded-2xl border border-[#ee4d48]/30 bg-[#fde8e8] px-4 py-3 text-sm text-[#a3221e]">
             Your student verification was rejected. Please check with the
             verification desk before submitting song requests.
           </div>
         ) : !event.activities.songOpen ? (
-          <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600">
+          <div className="mt-3 rounded-2xl border border-[#3b1d7a]/15 bg-[#f6efe5]/70 px-4 py-3 text-sm text-[#554472]">
             Song request submissions are currently closed by the organizers.
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="mt-4 space-y-3.5">
             {error && (
-              <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-800">
+              <div className="rounded-2xl border border-[#ee4d48]/30 bg-[#fde8e8] px-3.5 py-2.5 text-sm text-[#a3221e]">
                 {error}
               </div>
             )}
             {success && (
-              <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm text-emerald-800">
+              <div className="rounded-2xl border border-[#2f7d44]/25 bg-[#e7f5ea] px-3.5 py-2.5 text-sm text-[#205e32]">
                 {success}
               </div>
             )}
@@ -284,12 +284,12 @@ export function SongsClient({ event }: SongsClientProps) {
             </div>
 
             {showInlineRegister && (
-              <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
+              <div className="space-y-3 rounded-2xl border border-[#3b1d7a]/15 bg-[#f6efe5]/70 p-3.5">
                 <div>
-                  <p className="text-xs font-bold text-slate-900">
+                  <p className="text-xs font-bold text-[#251052]">
                     Your Details (One-time Registration)
                   </p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-[#6b5e7b]">
                     Registers you and submits your song in one click. Show your
                     college ID when paying coupons at the desk.
                   </p>
@@ -379,12 +379,12 @@ export function SongsClient({ event }: SongsClientProps) {
 
       {showTimeline && (
         <section className="space-y-3">
-          <h3 className="font-[family-name:var(--font-display)] text-lg font-bold text-slate-900">
+          <h3 className="font-[family-name:var(--font-display)] text-lg font-bold tracking-tight text-[#251052]">
             Your Song Requests ({songs.length})
           </h3>
 
             {songs.length === 0 ? (
-              <Card className="p-6 text-center text-sm text-slate-500">
+              <Card className="p-6 text-center text-sm text-[#6b5e7b]">
                 You haven&apos;t requested any songs yet.
               </Card>
             ) : (
@@ -394,21 +394,21 @@ export function SongsClient({ event }: SongsClientProps) {
                   <Card key={song.id} className="p-4 sm:p-5">
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div>
-                        <h4 className="font-bold text-slate-900">
+                        <h4 className="font-[family-name:var(--font-display)] font-bold tracking-tight text-[#251052]">
                           {song.song_title}
                           {song.artist && (
-                            <span className="font-normal text-slate-500">
+                            <span className="font-normal text-[#6b5e7b]">
                               {" "}
                               — {song.artist}
                             </span>
                           )}
                         </h4>
                         {song.dedication && (
-                          <p className="mt-0.5 text-xs italic text-slate-600">
+                          <p className="mt-0.5 text-xs italic text-[#554472]">
                             &ldquo;{song.dedication}&rdquo;
                           </p>
                         )}
-                        <p className="mt-1 text-xs text-slate-400">
+                        <p className="mt-1 text-xs text-[#6b5e7b]">
                           Submitted {formatTimeIST(song.submitted_at, event.timezone)} •{" "}
                           {song.coupons_required_snapshot} coupon(s)
                         </p>
@@ -417,7 +417,7 @@ export function SongsClient({ event }: SongsClientProps) {
                     </div>
 
                     {song.rejection_reason && (
-                      <div className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-800">
+                      <div className="mt-3 rounded-2xl border border-[#ee4d48]/30 bg-[#fde8e8] px-3 py-2 text-xs text-[#a3221e]">
                         Note: {song.rejection_reason}
                       </div>
                     )}
@@ -430,12 +430,12 @@ export function SongsClient({ event }: SongsClientProps) {
                             <span
                               className={`inline-flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold ${
                                 "error" in step && step.error
-                                  ? "bg-rose-600 text-white"
+                                  ? "bg-[#ee4d48] text-white"
                                   : "warn" in step && step.warn
-                                  ? "bg-amber-500 text-white"
+                                  ? "bg-[#ffc72c] text-[#251052]"
                                   : step.done
-                                  ? "bg-indigo-600 text-white"
-                                  : "bg-slate-200 text-slate-500"
+                                  ? "bg-[#3b1d7a] text-[#ffc72c]"
+                                  : "bg-[#e5dccf] text-[#6b5e7b]"
                               }`}
                             >
                               {"error" in step && step.error ? (
@@ -452,7 +452,7 @@ export function SongsClient({ event }: SongsClientProps) {
                             </span>
                             <span
                               className={`text-xs font-semibold ${
-                                step.done ? "text-slate-900" : "text-slate-400"
+                                step.done ? "text-[#251052]" : "text-[#6b5e7b]"
                               }`}
                             >
                               {step.label}
@@ -462,8 +462,8 @@ export function SongsClient({ event }: SongsClientProps) {
                             <div
                               className={`h-0.5 min-w-4 flex-1 rounded ${
                                 steps[idx + 1]?.done
-                                  ? "bg-indigo-500"
-                                  : "bg-slate-200"
+                                  ? "bg-[#3b1d7a]"
+                                  : "bg-[#e5dccf]"
                               }`}
                             />
                           )}

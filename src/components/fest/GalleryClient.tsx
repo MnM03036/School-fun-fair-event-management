@@ -197,10 +197,10 @@ export function GalleryClient({
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold text-slate-900">
+          <h2 className="font-[family-name:var(--font-display)] text-2xl font-extrabold tracking-tight text-[#251052]">
             Photo Gallery
           </h2>
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-[#554472]">
             {total} published {total === 1 ? "entry" : "entries"} • Vote once
             with your verified phone number.
           </p>
@@ -219,7 +219,7 @@ export function GalleryClient({
               <button
                 type="button"
                 onClick={handleLogoutVoter}
-                className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-200 hover:text-slate-800"
+                className="rounded-lg p-1.5 text-[#6b5e7b] hover:bg-[#f6efe5] hover:text-[#251052]"
                 title="Sign out voter session"
               >
                 <LogOut className="h-4 w-4" />
@@ -237,8 +237,8 @@ export function GalleryClient({
       </div>
 
       {voter.verified && voter.votedSelfieId && (
-        <div className="flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
-          <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600" />
+        <div className="flex items-center gap-2 rounded-2xl border border-[#2f7d44]/25 bg-[#e7f5ea] px-4 py-3 text-sm text-[#205e32]">
+          <CheckCircle2 className="h-5 w-5 shrink-0 text-[#2f7d44]" />
           <span>
             Your vote has been recorded! Each phone number gets one active vote
             for the event.
@@ -247,14 +247,14 @@ export function GalleryClient({
       )}
 
       {voteError && (
-        <div className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+        <div className="rounded-2xl border border-[#ee4d48]/30 bg-[#fde8e8] px-4 py-3 text-sm text-[#a3221e]">
           {voteError}
         </div>
       )}
 
       {/* Gallery grid */}
       {items.length === 0 ? (
-        <Card className="p-8 text-center text-sm text-slate-500">
+        <Card className="p-8 text-center text-sm text-[#6b5e7b]">
           No selfies have been published yet. Be the first contestant to enter!
         </Card>
       ) : (
@@ -264,8 +264,8 @@ export function GalleryClient({
             const alreadyVotedElsewhere =
               Boolean(voter.votedSelfieId) && !isMyVote;
             return (
-              <Card key={item.selfie_id} className="overflow-hidden">
-                <div className="relative aspect-[4/5] bg-slate-100">
+              <Card key={item.selfie_id} className="overflow-hidden p-2.5">
+                <div className="relative aspect-[4/5] overflow-hidden rounded-2xl border border-[#3b1d7a]/15 bg-[#f6efe5]">
                   {item.image_url ? (
                     <img
                       src={item.image_url}
@@ -273,22 +273,22 @@ export function GalleryClient({
                       className="h-full w-full object-cover"
                     />
                   ) : (
-                    <div className="flex h-full items-center justify-center text-xs text-slate-400">
+                    <div className="flex h-full items-center justify-center text-xs text-[#6b5e7b]">
                       Image unavailable
                     </div>
                   )}
-                  <div className="absolute right-2.5 top-2.5 rounded-full bg-slate-900/75 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur">
+                  <div className="absolute right-2.5 top-2.5 rounded-full bg-[#251052]/85 px-2.5 py-1 text-xs font-semibold tabular-nums text-[#ffc72c] backdrop-blur">
                     {item.vote_count ?? 0} vote{(item.vote_count ?? 0) === 1 ? "" : "s"}
                   </div>
                 </div>
 
-                <div className="p-4">
+                <div className="px-1.5 pb-1.5 pt-3">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <h3 className="truncate font-bold text-slate-900">
+                      <h3 className="truncate font-[family-name:var(--font-display)] font-bold tracking-tight text-[#251052]">
                         {item.contestant_name}
                       </h3>
-                      <p className="truncate text-xs text-slate-500">
+                      <p className="truncate text-xs text-[#6b5e7b]">
                         {item.class_name}
                       </p>
                     </div>
@@ -344,7 +344,7 @@ export function GalleryClient({
           >
             Previous
           </Button>
-          <span className="text-xs font-semibold text-slate-600">
+          <span className="text-xs font-semibold text-[#554472]">
             Page {page} of {totalPages}
           </span>
           <Button
@@ -360,14 +360,14 @@ export function GalleryClient({
 
       {/* OTP Verification Modal */}
       {showOtpModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#251052]/60 p-4 backdrop-blur-sm">
           <Card className="w-full max-w-md p-6">
             <div className="flex items-start justify-between gap-2">
               <div>
-                <h3 className="font-[family-name:var(--font-display)] text-lg font-bold text-slate-900">
+                <h3 className="font-[family-name:var(--font-display)] text-lg font-bold tracking-tight text-[#251052]">
                   Verify Mobile Number to Vote
                 </h3>
-                <p className="mt-1 text-xs text-slate-600">
+                <p className="mt-1 text-xs text-[#554472]">
                   Open to all students, teachers, and fest visitors. One active
                   vote per phone number.
                 </p>
@@ -375,20 +375,20 @@ export function GalleryClient({
               <button
                 type="button"
                 onClick={() => setShowOtpModal(false)}
-                className="rounded-lg px-2 py-1 text-sm font-bold text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                className="rounded-lg px-2 py-1 text-sm font-bold text-[#6b5e7b] hover:bg-[#f6efe5] hover:text-[#251052]"
               >
                 ✕
               </button>
             </div>
 
             {otpError && (
-              <div className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-800">
+              <div className="mt-3 rounded-2xl border border-[#ee4d48]/30 bg-[#fde8e8] px-3 py-2 text-xs text-[#a3221e]">
                 {otpError}
               </div>
             )}
 
             {devHint && (
-              <div className="mt-3 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs text-indigo-800">
+              <div className="mt-3 rounded-2xl border border-[#3b1d7a]/20 bg-[#eee7fb]/60 px-3 py-2 text-xs text-[#3b1d7a]">
                 {devHint}
               </div>
             )}

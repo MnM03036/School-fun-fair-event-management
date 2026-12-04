@@ -304,10 +304,10 @@ export function SelfieClient({ event }: SelfieClientProps) {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold text-slate-900">
+          <h2 className="font-[family-name:var(--font-display)] text-2xl font-extrabold tracking-tight text-[#251052]">
             {event.contest_title}
           </h2>
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-[#554472]">
             One selfie per student. Published selfies go straight to the public
             gallery for voting!
           </p>
@@ -328,7 +328,7 @@ export function SelfieClient({ event }: SelfieClientProps) {
       {canParticipate && (
         <Card className="p-5">
           {error && (
-            <div className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-800">
+            <div className="mb-4 rounded-2xl border border-[#ee4d48]/30 bg-[#fde8e8] px-3.5 py-2.5 text-sm text-[#a3221e]">
               {error}
             </div>
           )}
@@ -337,7 +337,7 @@ export function SelfieClient({ event }: SelfieClientProps) {
           {(submittedSelfie || uploadSuccess) && (
             <div className="space-y-4">
               {submittedSelfie?.status === "removed" ? (
-                <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-900">
+                <div className="rounded-2xl border border-[#ee4d48]/30 bg-[#fde8e8] p-4 text-sm text-[#a3221e]">
                   <div className="flex items-center gap-2 font-bold">
                     <ShieldAlert className="h-4 w-4" />
                     Selfie Removed by Moderator
@@ -348,18 +348,18 @@ export function SelfieClient({ event }: SelfieClientProps) {
                   </p>
                 </div>
               ) : (
-                <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-950">
+                <div className="rounded-2xl border border-[#2f7d44]/25 bg-[#e7f5ea] p-4 text-[#205e32]">
                   <div className="flex items-center gap-2 font-bold">
-                    <CheckCircle2 className="h-5 w-5 text-emerald-600" />
+                    <CheckCircle2 className="h-5 w-5 text-[#2f7d44]" />
                     Your Selfie is Published!
                   </div>
-                  <p className="mt-1 text-sm text-emerald-800">
+                  <p className="mt-1 text-sm text-[#205e32]">
                     Your entry is now live in the public gallery and eligible for
                     voting.
                   </p>
                   <Link
                     href={`/e/${event.slug}/gallery`}
-                    className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700"
+                    className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#2f7d44] px-4 py-2 text-xs font-semibold text-white shadow-[0_2px_0_0_#194927] transition-all hover:bg-[#256637]"
                   >
                     View in Public Gallery →
                   </Link>
@@ -372,19 +372,19 @@ export function SelfieClient({ event }: SelfieClientProps) {
           {!submittedSelfie && !uploadSuccess && (
             <>
               {!event.activities.selfieOpen ? (
-                <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600">
+                <div className="rounded-2xl border border-[#3b1d7a]/15 bg-[#f6efe5]/70 px-4 py-3 text-sm text-[#554472]">
                   Selfie contest submissions are currently closed.
                 </div>
               ) : !auth || auth.status === "rejected" || auth.status === "expired" ? (
                 <div className="space-y-4">
                   {auth?.status === "rejected" && (
-                    <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-800">
+                    <div className="rounded-2xl border border-[#ee4d48]/30 bg-[#fde8e8] px-3.5 py-2.5 text-xs text-[#a3221e]">
                       Previous request rejected
                       {auth.rejection_reason ? `: ${auth.rejection_reason}` : "."}
                     </div>
                   )}
-                  <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs leading-relaxed text-slate-600">
-                    <strong className="text-slate-800">Contest Notice:</strong>{" "}
+                  <div className="rounded-2xl border border-[#3b1d7a]/15 bg-[#f6efe5]/70 p-4 text-xs leading-relaxed text-[#554472]">
+                    <strong className="text-[#251052]">Contest Notice:</strong>{" "}
                     Request your selfie slot below, then pay your coupons and
                     show your college ID at the desk to unlock live camera or
                     photo upload. Your full name, class, and selfie will be
@@ -402,12 +402,12 @@ export function SelfieClient({ event }: SelfieClientProps) {
                   </Button>
                 </div>
               ) : auth.status === "requested" ? (
-                <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-950">
+                <div className="rounded-2xl border border-[#d99b00]/30 bg-[#fff4d1]/70 p-4 text-[#6d4800]">
                   <div className="flex items-center gap-2 font-bold">
-                    <Clock className="h-5 w-5 text-amber-600" />
+                    <Clock className="h-5 w-5 text-[#6d4800]" />
                     Waiting for Coupon Approval
                   </div>
-                  <p className="mt-1.5 text-sm text-amber-900">
+                  <p className="mt-1.5 text-sm text-[#6d4800]">
                     Please hand{" "}
                     <strong>{auth.coupons_required_snapshot} physical coupons</strong>{" "}
                     and show your college ID at the desk. Camera &amp; photo
@@ -416,20 +416,20 @@ export function SelfieClient({ event }: SelfieClientProps) {
                 </div>
               ) : auth.status === "ready_for_capture" ? (
                 <div className="space-y-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs text-emerald-900">
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#2f7d44]/25 bg-[#e7f5ea] px-3.5 py-2.5 text-xs text-[#205e32]">
                     {captureUnlocked ? (
                       <span className="font-semibold">
                         Coupon Accepted — Camera &amp; Upload Unlocked!
                       </span>
                     ) : (
-                      <span className="font-semibold text-amber-800">
+                      <span className="font-semibold text-[#6d4800]">
                         Ticket expired — ask desk to re-authorize.
                       </span>
                     )}
                   </div>
 
                   {cameraError && (
-                    <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-800">
+                    <div className="rounded-2xl border border-[#ee4d48]/30 bg-[#fde8e8] px-3.5 py-2.5 text-xs text-[#a3221e]">
                       {cameraError}
                     </div>
                   )}
@@ -469,7 +469,7 @@ export function SelfieClient({ event }: SelfieClientProps) {
 
                   {captureUnlocked && cameraActive && (
                     <div className="space-y-3">
-                      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-black">
+                      <div className="overflow-hidden rounded-2xl border border-[#3b1d7a]/15 bg-[#251052]">
                         <video
                           ref={videoRef}
                           playsInline
@@ -490,14 +490,14 @@ export function SelfieClient({ event }: SelfieClientProps) {
 
                   {captureUnlocked && capturedUrl && (
                     <div className="space-y-3">
-                      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-black">
+                      <div className="overflow-hidden rounded-2xl border border-[#3b1d7a]/15 bg-[#251052]">
                         <img
                           src={capturedUrl}
                           alt="Selfie preview"
                           className="aspect-[3/4] w-full object-cover sm:aspect-[4/3]"
                         />
                       </div>
-                      <p className="text-center text-xs text-slate-500">
+                      <p className="text-center text-xs text-[#6b5e7b]">
                         Preview your photo. Once submitted, it cannot be changed.
                       </p>
                       <div className="grid grid-cols-2 gap-3">

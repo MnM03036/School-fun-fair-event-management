@@ -3,7 +3,14 @@ import { cn } from "@/lib/utils";
 
 export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: "primary" | "secondary" | "outline" | "ghost" | "danger" | "success";
+  variant?:
+    | "primary"
+    | "secondary"
+    | "accent"
+    | "outline"
+    | "ghost"
+    | "danger"
+    | "success";
   size?: "sm" | "md" | "lg";
 }
 
@@ -11,30 +18,32 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant = "primary", size = "md", ...props }, ref) => {
     const variants: Record<NonNullable<ButtonProps["variant"]>, string> = {
       primary:
-        "bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm disabled:bg-indigo-300",
+        "bg-[#3b1d7a] text-[#fffdf9] hover:bg-[#2d1560] shadow-[0_2px_0_0_#251052] disabled:bg-[#3b1d7a]/40 disabled:shadow-none",
       secondary:
-        "bg-slate-900 text-white hover:bg-slate-800 shadow-sm disabled:bg-slate-400",
+        "bg-[#251052] text-[#fffdf9] hover:bg-[#19093b] shadow-sm disabled:bg-[#251052]/40",
+      accent:
+        "bg-[#ffc72c] text-[#251052] border border-[#3b1d7a] hover:bg-[#f5ba18] shadow-[0_2px_0_0_#3b1d7a] disabled:opacity-50",
       outline:
-        "border border-slate-300 bg-white text-slate-800 hover:bg-slate-50 disabled:opacity-50",
+        "border border-[#3b1d7a]/25 bg-[#fffdf9] text-[#251052] hover:border-[#3b1d7a]/60 hover:bg-[#f6efe5]/60 disabled:opacity-50",
       ghost:
-        "bg-transparent text-slate-700 hover:bg-slate-100 disabled:opacity-50",
+        "bg-transparent text-[#3b1d7a] hover:bg-[#3b1d7a]/8 disabled:opacity-50",
       danger:
-        "bg-rose-600 text-white hover:bg-rose-700 shadow-sm disabled:bg-rose-300",
+        "bg-[#ee4d48] text-white hover:bg-[#d93c37] shadow-[0_2px_0_0_#9f1f1b] disabled:bg-[#ee4d48]/40",
       success:
-        "bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm disabled:bg-emerald-300",
+        "bg-[#2f7d44] text-white hover:bg-[#256637] shadow-[0_2px_0_0_#194927] disabled:bg-[#2f7d44]/40",
     };
 
     const sizes: Record<NonNullable<ButtonProps["size"]>, string> = {
-      sm: "h-9 px-3 text-xs rounded-lg",
-      md: "h-11 px-4 text-sm rounded-xl",
-      lg: "h-12 px-6 text-base rounded-xl",
+      sm: "h-9 px-3.5 text-xs rounded-full",
+      md: "h-11 px-5 text-sm rounded-full",
+      lg: "h-12 px-6 text-base rounded-full",
     };
 
     return (
       <button
         ref={ref}
         className={cn(
-          "inline-flex items-center justify-center gap-2 font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:cursor-not-allowed cursor-pointer",
+          "inline-flex items-center justify-center gap-2 font-semibold tracking-tight transition-all duration-150 active:translate-y-[1px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3b1d7a] disabled:cursor-not-allowed disabled:active:translate-y-0 cursor-pointer",
           variants[variant],
           sizes[size],
           className
@@ -53,7 +62,7 @@ export function Card({
   return (
     <div
       className={cn(
-        "rounded-2xl border border-slate-200 bg-white shadow-sm",
+        "rounded-3xl border border-[#3b1d7a]/15 bg-[#fffdf9] shadow-[0_1px_2px_rgba(37,16,82,0.04)]",
         className
       )}
       {...props}
@@ -66,19 +75,21 @@ export function Badge({
   tone = "neutral",
   ...props
 }: React.HTMLAttributes<HTMLSpanElement> & {
-  tone?: "neutral" | "success" | "warning" | "danger" | "indigo";
+  tone?: "neutral" | "success" | "warning" | "danger" | "indigo" | "coral" | "gold";
 }) {
   const tones = {
-    neutral: "bg-slate-100 text-slate-700 border-slate-200",
-    success: "bg-emerald-50 text-emerald-700 border-emerald-200",
-    warning: "bg-amber-50 text-amber-800 border-amber-200",
-    danger: "bg-rose-50 text-rose-700 border-rose-200",
-    indigo: "bg-indigo-50 text-indigo-700 border-indigo-200",
+    neutral: "bg-[#f6efe5] text-[#554472] border-[#3b1d7a]/15",
+    success: "bg-[#e7f5ea] text-[#205e32] border-[#2f7d44]/25",
+    warning: "bg-[#fff4d1] text-[#6d4800] border-[#d99b00]/30",
+    danger: "bg-[#fde8e8] text-[#a3221e] border-[#ee4d48]/30",
+    indigo: "bg-[#eee7fb] text-[#3b1d7a] border-[#3b1d7a]/20",
+    coral: "bg-[#ee4d48] text-white border-[#ee4d48]",
+    gold: "bg-[#ffc72c] text-[#251052] border-[#3b1d7a]/30",
   };
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold",
+        "inline-flex items-center gap-1.5 rounded-full border px-3 py-0.5 text-xs font-semibold tracking-tight",
         tones[tone],
         className
       )}
@@ -94,7 +105,7 @@ export const Input = React.forwardRef<
   <input
     ref={ref}
     className={cn(
-      "h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 disabled:bg-slate-100",
+      "h-11 w-full rounded-2xl border border-[#3b1d7a]/20 bg-[#fffdf9] px-4 text-sm text-[#251052] placeholder:text-[#86779f] transition-colors focus:border-[#3b1d7a] focus:outline-none focus:ring-2 focus:ring-[#ffc72c]/50 disabled:bg-[#f6efe5]",
       className
     )}
     {...props}
@@ -109,7 +120,7 @@ export const Textarea = React.forwardRef<
   <textarea
     ref={ref}
     className={cn(
-      "w-full rounded-xl border border-slate-300 bg-white p-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 disabled:bg-slate-100",
+      "w-full rounded-2xl border border-[#3b1d7a]/20 bg-[#fffdf9] p-4 text-sm text-[#251052] placeholder:text-[#86779f] transition-colors focus:border-[#3b1d7a] focus:outline-none focus:ring-2 focus:ring-[#ffc72c]/50 disabled:bg-[#f6efe5]",
       className
     )}
     {...props}
@@ -123,7 +134,10 @@ export function Label({
 }: React.LabelHTMLAttributes<HTMLLabelElement>) {
   return (
     <label
-      className={cn("mb-1.5 block text-xs font-semibold text-slate-700", className)}
+      className={cn(
+        "mb-1.5 block text-xs font-bold tracking-wide text-[#3b1d7a]",
+        className
+      )}
       {...props}
     />
   );

@@ -304,10 +304,12 @@ export function AdminDashboardClient({
 
   if (!authChecked) {
     return (
-      <div className="mx-auto max-w-5xl p-6">
-        <Card className="p-8 text-center text-sm text-slate-500">
-          Loading Admin Dashboard...
-        </Card>
+      <div className="min-h-screen bg-carnival-grid p-6">
+        <div className="mx-auto max-w-5xl">
+          <Card className="p-8 text-center text-sm text-[#554472]">
+            Loading Admin Dashboard...
+          </Card>
+        </div>
       </div>
     );
   }
@@ -345,12 +347,12 @@ export function AdminDashboardClient({
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 pb-16">
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
+    <div className="min-h-screen bg-carnival-grid pb-16 text-[#251052]">
+      <header className="sticky top-0 z-30 border-t-4 border-t-[#ffc72c] border-b border-[#3b1d7a]/15 bg-[#fffdf9]/95 backdrop-blur">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="font-[family-name:var(--font-display)] text-lg font-bold text-slate-900">
+              <h1 className="font-[family-name:var(--font-display)] text-lg font-extrabold tracking-tight text-[#251052]">
                 {data.event.name} — Admin Console
               </h1>
               <Badge
@@ -365,7 +367,7 @@ export function AdminDashboardClient({
                 {data.event.status}
               </Badge>
             </div>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-[#554472]">
               Signed in as {data.admin.displayName} ({roles.join(", ")})
             </p>
           </div>
@@ -374,17 +376,17 @@ export function AdminDashboardClient({
             {canDj && (
               <Link
                 href={`/e/${eventSlug}/dj`}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#3b1d7a]/20 bg-[#fffdf9] px-3.5 py-2 text-xs font-semibold text-[#251052] transition-colors hover:border-[#3b1d7a]/50 hover:bg-[#f6efe5]"
               >
-                <Disc3 className="h-4 w-4 text-indigo-600" />
+                <Disc3 className="h-4 w-4 text-[#3b1d7a]" />
                 DJ Console
               </Link>
             )}
             <Link
               href={`/e/${eventSlug}`}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#3b1d7a]/20 bg-[#fffdf9] px-3.5 py-2 text-xs font-semibold text-[#251052] transition-colors hover:border-[#3b1d7a]/50 hover:bg-[#f6efe5]"
             >
-              <ExternalLink className="h-4 w-4" />
+              <ExternalLink className="h-4 w-4 text-[#3b1d7a]" />
               Public Site
             </Link>
             <Button
@@ -403,8 +405,8 @@ export function AdminDashboardClient({
         </div>
 
         {/* Navigation tabs */}
-        <div className="border-t border-slate-100 bg-slate-50">
-          <div className="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-4 py-2">
+        <div className="border-t border-[#3b1d7a]/10 bg-[#fffdf9]">
+          <div className="mx-auto flex max-w-6xl gap-1.5 overflow-x-auto px-4 py-2">
             {[
               { id: "overview" as const, label: "Overview", show: true },
               {
@@ -435,10 +437,10 @@ export function AdminDashboardClient({
                   key={t.id}
                   type="button"
                   onClick={() => setTab(t.id)}
-                  className={`shrink-0 rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer ${
+                  className={`shrink-0 rounded-full px-4 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                     tab === t.id
-                      ? "bg-indigo-600 text-white shadow-sm"
-                      : "text-slate-600 hover:bg-white hover:text-slate-900"
+                      ? "bg-[#3b1d7a] text-[#fffdf9] shadow-sm"
+                      : "text-[#554472] hover:bg-[#f6efe5] hover:text-[#251052]"
                   }`}
                 >
                   {t.label}
@@ -453,8 +455,8 @@ export function AdminDashboardClient({
           <div
             className={`rounded-2xl border px-4 py-3 text-sm font-medium ${
               toast.type === "ok"
-                ? "border-emerald-200 bg-emerald-50 text-emerald-900"
-                : "border-rose-200 bg-rose-50 text-rose-900"
+                ? "border-[#2f7d44]/30 bg-[#e7f5ea] text-[#205e32]"
+                : "border-[#ee4d48]/30 bg-[#fde8e8] text-[#a3221e]"
             }`}
           >
             {toast.text}
@@ -465,49 +467,49 @@ export function AdminDashboardClient({
         {tab === "overview" && (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <Card className="p-4">
-              <div className="text-xs font-semibold text-slate-500">
+              <div className="text-xs font-semibold text-[#554472]">
                 Students Pending ID
               </div>
-              <div className="mt-1 text-2xl font-extrabold text-amber-600">
+              <div className="mt-1 text-2xl font-extrabold text-[#d99b00]">
                 {data.stats.studentsPending}
               </div>
-              <div className="mt-1 text-xs text-slate-500">
+              <div className="mt-1 text-xs text-[#6b5e7b]">
                 {data.stats.studentsVerified} verified •{" "}
                 {data.stats.studentsRejected} rejected
               </div>
             </Card>
             <Card className="p-4">
-              <div className="text-xs font-semibold text-slate-500">
+              <div className="text-xs font-semibold text-[#554472]">
                 Songs Awaiting Coupon
               </div>
-              <div className="mt-1 text-2xl font-extrabold text-indigo-600">
+              <div className="mt-1 text-2xl font-extrabold text-[#3b1d7a]">
                 {data.stats.songsPending}
               </div>
-              <div className="mt-1 text-xs text-slate-500">
+              <div className="mt-1 text-xs text-[#6b5e7b]">
                 {data.stats.songsInQueue} in DJ queue •{" "}
                 {data.stats.songsPlayingOrPlayed} played
               </div>
             </Card>
             <Card className="p-4">
-              <div className="text-xs font-semibold text-slate-500">
+              <div className="text-xs font-semibold text-[#554472]">
                 Selfie Desk Requests
               </div>
-              <div className="mt-1 text-2xl font-extrabold text-fuchsia-600">
+              <div className="mt-1 text-2xl font-extrabold text-[#ee4d48]">
                 {data.stats.selfiesPendingAuth}
               </div>
-              <div className="mt-1 text-xs text-slate-500">
+              <div className="mt-1 text-xs text-[#6b5e7b]">
                 {data.stats.selfiesPublished} published •{" "}
                 {data.stats.selfiesRemoved} removed
               </div>
             </Card>
             <Card className="p-4">
-              <div className="text-xs font-semibold text-slate-500">
+              <div className="text-xs font-semibold text-[#554472]">
                 Valid Votes Cast
               </div>
-              <div className="mt-1 text-2xl font-extrabold text-emerald-600">
+              <div className="mt-1 text-2xl font-extrabold text-[#2f7d44]">
                 {data.stats.totalVotesCast}
               </div>
-              <div className="mt-1 text-xs text-slate-500">
+              <div className="mt-1 text-xs text-[#6b5e7b]">
                 {data.winners.length > 0
                   ? "Top 5 winners finalized"
                   : "Live contest tally"}
@@ -521,11 +523,11 @@ export function AdminDashboardClient({
           <Card className="p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="flex items-center gap-2 font-[family-name:var(--font-display)] text-lg font-bold text-slate-900">
-                  <Users className="h-5 w-5 text-indigo-600" />
+                <h2 className="flex items-center gap-2 font-[family-name:var(--font-display)] text-lg font-bold text-[#251052]">
+                  <Users className="h-5 w-5 text-[#3b1d7a]" />
                   Student Verification & Session Recovery
                 </h2>
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-1 text-xs text-[#554472]">
                   Optional manual ID checks &amp; session recovery. Pending
                   students are also automatically verified when their song or
                   selfie coupon is approved.
@@ -533,10 +535,10 @@ export function AdminDashboardClient({
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <div className="relative">
-                  <Search className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
+                  <Search className="absolute left-3 top-3 h-4 w-4 text-[#6b5e7b]" />
                   <Input
                     placeholder="Search name, roll, phone..."
-                    className="h-10 pl-9 w-56"
+                    className="h-10 w-56 pl-9"
                     value={studentQuery}
                     onChange={(e) => setStudentQuery(e.target.value)}
                   />
@@ -544,7 +546,7 @@ export function AdminDashboardClient({
                 <select
                   value={studentStatus}
                   onChange={(e) => setStudentStatus(e.target.value)}
-                  className="h-10 rounded-xl border border-slate-300 bg-white px-3 text-xs font-semibold"
+                  className="h-10 rounded-2xl border border-[#3b1d7a]/20 bg-[#fffdf9] px-3.5 text-xs font-semibold text-[#251052] focus:border-[#3b1d7a] focus:outline-none focus:ring-2 focus:ring-[#ffc72c]/50"
                 >
                   <option value="all">All Statuses</option>
                   <option value="pending">Pending</option>
@@ -554,9 +556,9 @@ export function AdminDashboardClient({
               </div>
             </div>
 
-            <div className="mt-4 divide-y divide-slate-100">
+            <div className="mt-4 divide-y divide-[#3b1d7a]/10">
               {data.students.length === 0 ? (
-                <p className="py-6 text-center text-sm text-slate-500">
+                <p className="py-6 text-center text-sm text-[#554472]">
                   No matching student records.
                 </p>
               ) : (
@@ -567,7 +569,7 @@ export function AdminDashboardClient({
                   >
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="font-bold text-slate-900">
+                        <span className="font-bold text-[#251052]">
                           {st.full_name}
                         </span>
                         <Badge
@@ -582,12 +584,12 @@ export function AdminDashboardClient({
                           {st.verification_status}
                         </Badge>
                       </div>
-                      <p className="mt-0.5 text-xs text-slate-500">
+                      <p className="mt-0.5 text-xs text-[#554472]">
                         Roll: <strong>{st.roll_number}</strong> • {st.class_name} (
                         {st.department}) • {st.phone_e164}
                       </p>
                       {st.rejection_reason && (
-                        <p className="mt-1 text-xs text-rose-700">
+                        <p className="mt-1 text-xs text-[#a3221e]">
                           Reason: {st.rejection_reason}
                         </p>
                       )}
@@ -634,14 +636,14 @@ export function AdminDashboardClient({
         {tab === "songs" && (
           <Card className="p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="flex items-center gap-2 font-[family-name:var(--font-display)] text-lg font-bold text-slate-900">
-                <Music2 className="h-5 w-5 text-indigo-600" />
+              <h2 className="flex items-center gap-2 font-[family-name:var(--font-display)] text-lg font-bold text-[#251052]">
+                <Music2 className="h-5 w-5 text-[#3b1d7a]" />
                 Song Coupon & Approval Queue
               </h2>
               <select
                 value={songStatus}
                 onChange={(e) => setSongStatus(e.target.value)}
-                className="h-10 rounded-xl border border-slate-300 bg-white px-3 text-xs font-semibold"
+                className="h-10 rounded-2xl border border-[#3b1d7a]/20 bg-[#fffdf9] px-3.5 text-xs font-semibold text-[#251052] focus:border-[#3b1d7a] focus:outline-none focus:ring-2 focus:ring-[#ffc72c]/50"
               >
                 <option value="pending">Pending Coupon</option>
                 <option value="approved">Approved</option>
@@ -650,9 +652,9 @@ export function AdminDashboardClient({
               </select>
             </div>
 
-            <div className="mt-4 divide-y divide-slate-100">
+            <div className="mt-4 divide-y divide-[#3b1d7a]/10">
               {data.songRequests.length === 0 ? (
-                <p className="py-6 text-center text-sm text-slate-500">
+                <p className="py-6 text-center text-sm text-[#554472]">
                   No song requests in this filter.
                 </p>
               ) : (
@@ -667,11 +669,11 @@ export function AdminDashboardClient({
                     >
                       <div>
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-bold text-slate-900">
+                          <span className="font-bold text-[#251052]">
                             {song.song_title}
                           </span>
                           {song.artist && (
-                            <span className="text-xs text-slate-500">
+                            <span className="text-xs text-[#554472]">
                               — {song.artist}
                             </span>
                           )}
@@ -687,10 +689,10 @@ export function AdminDashboardClient({
                             {song.approval_status} • {song.playback_status}
                           </Badge>
                         </div>
-                        <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-600">
+                        <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[#554472]">
                           <span>
                             Requester:{" "}
-                            <strong className="text-slate-900">
+                            <strong className="text-[#251052]">
                               {song.student_name}
                             </strong>{" "}
                             ({song.student_class} • Roll{" "}
@@ -705,7 +707,7 @@ export function AdminDashboardClient({
                           )}
                         </div>
                         {song.dedication && (
-                          <p className="mt-0.5 text-xs italic text-slate-600">
+                          <p className="mt-0.5 text-xs italic text-[#554472]">
                             &ldquo;{song.dedication}&rdquo;
                           </p>
                         )}
@@ -773,13 +775,13 @@ export function AdminDashboardClient({
           <div className="space-y-5">
             {canVerify && (
               <Card className="p-5">
-                <h2 className="flex items-center gap-2 font-[family-name:var(--font-display)] text-lg font-bold text-slate-900">
-                  <Camera className="h-5 w-5 text-fuchsia-600" />
+                <h2 className="flex items-center gap-2 font-[family-name:var(--font-display)] text-lg font-bold text-[#251052]">
+                  <Camera className="h-5 w-5 text-[#ee4d48]" />
                   Selfie Camera Authorizations
                 </h2>
-                <div className="mt-4 divide-y divide-slate-100">
+                <div className="mt-4 divide-y divide-[#3b1d7a]/10">
                   {data.selfieAuthorizations.length === 0 ? (
-                    <p className="py-4 text-sm text-slate-500">
+                    <p className="py-4 text-sm text-[#554472]">
                       No selfie authorization requests yet.
                     </p>
                   ) : (
@@ -801,7 +803,7 @@ export function AdminDashboardClient({
                         >
                           <div>
                             <div className="flex flex-wrap items-center gap-2">
-                              <span className="font-bold text-slate-900">
+                              <span className="font-bold text-[#251052]">
                                 {auth.student_name}
                               </span>
                               <Badge
@@ -826,7 +828,7 @@ export function AdminDashboardClient({
                                 requester?.verification_status
                               )}
                             </div>
-                            <p className="mt-0.5 text-xs text-slate-500">
+                            <p className="mt-0.5 text-xs text-[#554472]">
                               Roll {auth.student_roll_number} •{" "}
                               {auth.student_class} ({auth.student_department}) •{" "}
                               {auth.coupons_required_snapshot} coupons
@@ -903,14 +905,17 @@ export function AdminDashboardClient({
 
             {canModerate && (
               <Card className="p-5">
-                <h2 className="flex items-center gap-2 font-[family-name:var(--font-display)] text-lg font-bold text-slate-900">
-                  <ShieldAlert className="h-5 w-5 text-rose-600" />
+                <h2 className="flex items-center gap-2 font-[family-name:var(--font-display)] text-lg font-bold text-[#251052]">
+                  <ShieldAlert className="h-5 w-5 text-[#ee4d48]" />
                   Gallery Moderation ({data.selfies.length})
                 </h2>
                 <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   {data.selfies.map((sf) => (
-                    <Card key={sf.id} className="overflow-hidden border-slate-200">
-                      <div className="aspect-[4/4] bg-slate-100">
+                    <Card
+                      key={sf.id}
+                      className="overflow-hidden border-[#3b1d7a]/15 bg-[#fffdf9]"
+                    >
+                      <div className="aspect-[4/4] bg-[#f6efe5]">
                         {sf.image_url && (
                           <img
                             src={sf.image_url}
@@ -921,7 +926,7 @@ export function AdminDashboardClient({
                       </div>
                       <div className="p-3.5">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="truncate font-bold text-slate-900">
+                          <span className="truncate font-bold text-[#251052]">
                             {sf.contestant_name}
                           </span>
                           <Badge
@@ -930,7 +935,7 @@ export function AdminDashboardClient({
                             {sf.status}
                           </Badge>
                         </div>
-                        <p className="mt-0.5 text-xs text-slate-500">
+                        <p className="mt-0.5 text-xs text-[#554472]">
                           {sf.class_name} • Roll {sf.roll_number} •{" "}
                           {sf.vote_count} votes
                         </p>
@@ -959,7 +964,7 @@ export function AdminDashboardClient({
                             Remove Entry
                           </Button>
                         ) : (
-                          <p className="mt-2 text-xs text-rose-700">
+                          <p className="mt-2 text-xs text-[#a3221e]">
                             Removed: {sf.removal_reason}
                           </p>
                         )}
@@ -976,8 +981,8 @@ export function AdminDashboardClient({
         {tab === "settings" && isSuper && settingsForm && (
           <div className="space-y-5">
             <Card className="p-5">
-              <h2 className="flex items-center gap-2 font-[family-name:var(--font-display)] text-lg font-bold text-slate-900">
-                <Settings className="h-5 w-5 text-indigo-600" />
+              <h2 className="flex items-center gap-2 font-[family-name:var(--font-display)] text-lg font-bold text-[#251052]">
+                <Settings className="h-5 w-5 text-[#3b1d7a]" />
                 Event Configuration & Activity Controls
               </h2>
 
@@ -1026,7 +1031,7 @@ export function AdminDashboardClient({
                           status: e.target.value as "draft" | "live" | "archived",
                         })
                       }
-                      className="h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm"
+                      className="h-11 w-full rounded-2xl border border-[#3b1d7a]/20 bg-[#fffdf9] px-3.5 text-sm text-[#251052] focus:border-[#3b1d7a] focus:outline-none focus:ring-2 focus:ring-[#ffc72c]/50"
                     >
                       <option value="draft">Draft</option>
                       <option value="live">Live</option>
@@ -1094,9 +1099,9 @@ export function AdminDashboardClient({
                   ).map((act) => (
                     <div
                       key={act.label}
-                      className="rounded-2xl border border-slate-200 bg-slate-50 p-3.5 space-y-2.5"
+                      className="space-y-2.5 rounded-2xl border border-[#3b1d7a]/15 bg-[#f6efe5]/70 p-3.5"
                     >
-                      <div className="text-sm font-bold text-slate-900">
+                      <div className="text-sm font-bold text-[#251052]">
                         {act.label}
                       </div>
                       <select
@@ -1107,14 +1112,14 @@ export function AdminDashboardClient({
                             [act.modeKey]: e.target.value as "manual" | "scheduled",
                           })
                         }
-                        className="h-9 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-xs font-semibold"
+                        className="h-9 w-full rounded-2xl border border-[#3b1d7a]/20 bg-[#fffdf9] px-3 text-xs font-semibold text-[#251052] focus:border-[#3b1d7a] focus:outline-none focus:ring-2 focus:ring-[#ffc72c]/50"
                       >
                         <option value="manual">Manual Switch</option>
                         <option value="scheduled">Scheduled Window</option>
                       </select>
 
                       {settingsForm[act.modeKey] === "manual" ? (
-                        <label className="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                        <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-[#251052]">
                           <input
                             type="checkbox"
                             checked={settingsForm[act.openKey]}
@@ -1124,7 +1129,7 @@ export function AdminDashboardClient({
                                 [act.openKey]: e.target.checked,
                               })
                             }
-                            className="h-4 w-4 accent-indigo-600"
+                            className="h-4 w-4 accent-[#3b1d7a]"
                           />
                           Activity Open
                         </label>
@@ -1172,11 +1177,11 @@ export function AdminDashboardClient({
             <Card className="p-5">
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
-                  <h3 className="flex items-center gap-2 font-[family-name:var(--font-display)] text-lg font-bold text-slate-900">
-                    <Award className="h-5 w-5 text-amber-600" />
+                  <h3 className="flex items-center gap-2 font-[family-name:var(--font-display)] text-lg font-bold text-[#251052]">
+                    <Award className="h-5 w-5 text-[#d99b00]" />
                     Winner Finalization & Event Archive
                   </h3>
-                  <p className="mt-1 text-xs text-slate-600">
+                  <p className="mt-1 text-xs text-[#554472]">
                     Close voting before finalizing the top-5 winner snapshot.
                     Archiving locks all mutations while keeping gallery & results
                     readable.
@@ -1226,7 +1231,7 @@ export function AdminDashboardClient({
 
             {/* Staff Role Management */}
             <Card className="p-5">
-              <h3 className="font-[family-name:var(--font-display)] text-lg font-bold text-slate-900">
+              <h3 className="font-[family-name:var(--font-display)] text-lg font-bold text-[#251052]">
                 Staff Role Assignments
               </h3>
               <form
@@ -1268,7 +1273,7 @@ export function AdminDashboardClient({
                 <select
                   value={roleValue}
                   onChange={(e) => setRoleValue(e.target.value as AppRole)}
-                  className="h-11 rounded-xl border border-slate-300 bg-white px-3 text-sm"
+                  className="h-11 rounded-2xl border border-[#3b1d7a]/20 bg-[#fffdf9] px-3.5 text-sm text-[#251052] focus:border-[#3b1d7a] focus:outline-none focus:ring-2 focus:ring-[#ffc72c]/50"
                 >
                   <option value="verification_admin">Verification Admin</option>
                   <option value="dj_operator">DJ Operator</option>
@@ -1278,17 +1283,17 @@ export function AdminDashboardClient({
                 <Button type="submit">Assign Role</Button>
               </form>
 
-              <div className="mt-4 divide-y divide-slate-100">
+              <div className="mt-4 divide-y divide-[#3b1d7a]/10">
                 {data.roles.map((r) => (
                   <div
                     key={r.id}
                     className="flex items-center justify-between gap-2 py-2.5 text-sm"
                   >
                     <div>
-                      <span className="font-semibold text-slate-900">
+                      <span className="font-semibold text-[#251052]">
                         {r.display_name}
                       </span>{" "}
-                      <span className="text-xs text-slate-500">({r.email})</span>
+                      <span className="text-xs text-[#554472]">({r.email})</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <Badge tone="indigo">{r.role}</Badge>
@@ -1302,7 +1307,7 @@ export function AdminDashboardClient({
                               "Role removed."
                             )
                           }
-                          className="text-xs font-semibold text-rose-600 hover:underline cursor-pointer"
+                          className="cursor-pointer text-xs font-semibold text-[#ee4d48] hover:underline"
                         >
                           Remove
                         </button>
@@ -1318,28 +1323,28 @@ export function AdminDashboardClient({
         {/* AUDIT LOG TAB */}
         {tab === "audit" && (
           <Card className="p-5">
-            <h2 className="font-[family-name:var(--font-display)] text-lg font-bold text-slate-900">
+            <h2 className="font-[family-name:var(--font-display)] text-lg font-bold text-[#251052]">
               Audit Log (Latest {data.auditLogs.length})
             </h2>
-            <div className="mt-4 divide-y divide-slate-100 text-xs">
+            <div className="mt-4 divide-y divide-[#3b1d7a]/10 text-xs">
               {data.auditLogs.map((log) => (
                 <div
                   key={log.id}
                   className="flex flex-wrap items-center justify-between gap-2 py-2.5"
                 >
                   <div>
-                    <span className="font-bold text-slate-900">{log.action}</span>{" "}
-                    <span className="text-slate-500">
+                    <span className="font-bold text-[#251052]">{log.action}</span>{" "}
+                    <span className="text-[#554472]">
                       ({log.entity_type}
                       {log.entity_id ? ` ${log.entity_id.slice(0, 8)}...` : ""})
                     </span>
                     {Object.keys(log.details ?? {}).length > 0 && (
-                      <span className="ml-2 text-slate-500">
+                      <span className="ml-2 text-[#554472]">
                         {JSON.stringify(log.details)}
                       </span>
                     )}
                   </div>
-                  <span className="text-slate-400">
+                  <span className="text-[#6b5e7b]">
                     {formatTimeIST(log.created_at, data.event.timezone)}
                   </span>
                 </div>
@@ -1351,27 +1356,27 @@ export function AdminDashboardClient({
 
       {/* Recovery QR Modal */}
       {recoveryInfo && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#251052]/60 p-4 backdrop-blur-sm">
           <Card className="w-full max-w-sm p-6 text-center">
             <div className="flex items-center justify-between">
-              <h3 className="font-bold text-slate-900">Student Session Recovery</h3>
+              <h3 className="font-bold text-[#251052]">Student Session Recovery</h3>
               <button
                 type="button"
                 onClick={() => setRecoveryInfo(null)}
-                className="text-slate-400 hover:text-slate-700"
+                className="cursor-pointer text-[#6b5e7b] hover:text-[#251052]"
               >
                 ✕
               </button>
             </div>
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-xs text-[#554472]">
               {recoveryInfo.studentName}
             </p>
             <img
               src={recoveryInfo.qrDataUrl}
               alt="Recovery QR Code"
-              className="mx-auto my-4 h-56 w-56 rounded-xl border border-slate-200 p-2"
+              className="mx-auto my-4 h-56 w-56 rounded-2xl border border-[#3b1d7a]/15 bg-[#fffdf9] p-2"
             />
-            <p className="text-xs text-slate-600">
+            <p className="text-xs text-[#554472]">
               Have the student scan this QR code to restore their session on
               their phone.
             </p>

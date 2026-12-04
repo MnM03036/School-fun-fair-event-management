@@ -126,10 +126,12 @@ export function DjDashboardClient({
 
   if (!authChecked) {
     return (
-      <div className="mx-auto max-w-4xl p-6">
-        <Card className="p-8 text-center text-sm text-slate-500">
-          Loading DJ Console...
-        </Card>
+      <div className="min-h-screen bg-carnival-grid p-6">
+        <div className="mx-auto max-w-4xl">
+          <Card className="p-8 text-center text-sm text-[#554472]">
+            Loading DJ Console...
+          </Card>
+        </div>
       </div>
     );
   }
@@ -158,18 +160,18 @@ export function DjDashboardClient({
   });
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 pb-16">
-      <header className="sticky top-0 z-30 border-b border-slate-800 bg-slate-900/95 backdrop-blur">
+    <div className="min-h-screen bg-[#160a30] pb-16 text-[#fffdf9]">
+      <header className="sticky top-0 z-30 border-b border-[#ffc72c]/20 bg-[#211145]/95 backdrop-blur">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3.5">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#ffc72c]/30 bg-[#3b1d7a] text-[#ffc72c]">
               <Disc3 className="h-5 w-5" />
             </div>
             <div>
-              <h1 className="font-[family-name:var(--font-display)] text-lg font-bold text-white">
+              <h1 className="font-[family-name:var(--font-display)] text-lg font-extrabold tracking-tight text-[#fffdf9]">
                 {data.event.name} — DJ Booth
               </h1>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-[#a695c7]">
                 {data.queue.length} track{data.queue.length === 1 ? "" : "s"} in
                 approved queue
               </p>
@@ -179,13 +181,13 @@ export function DjDashboardClient({
           <div className="flex items-center gap-2">
             <Link
               href={`/e/${eventSlug}/admin`}
-              className="rounded-xl border border-slate-700 px-3 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-800"
+              className="rounded-full border border-[#ffc72c]/25 bg-[#160a30]/60 px-3.5 py-2 text-xs font-semibold text-[#fffdf9] transition-colors hover:border-[#ffc72c]/60 hover:bg-[#3b1d7a]/60"
             >
               Admin
             </Link>
             <Link
               href={`/e/${eventSlug}`}
-              className="inline-flex items-center gap-1 rounded-xl border border-slate-700 px-3 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-800"
+              className="inline-flex items-center gap-1 rounded-full border border-[#ffc72c]/25 bg-[#160a30]/60 px-3.5 py-2 text-xs font-semibold text-[#fffdf9] transition-colors hover:border-[#ffc72c]/60 hover:bg-[#3b1d7a]/60"
             >
               <ExternalLink className="h-3.5 w-3.5" />
               Public
@@ -193,7 +195,7 @@ export function DjDashboardClient({
             <Button
               variant="ghost"
               size="sm"
-              className="text-slate-300 hover:bg-slate-800 hover:text-white"
+              className="text-[#d8ccee] hover:bg-[#3b1d7a]/60 hover:text-[#fffdf9]"
               onClick={async () => {
                 await fetch("/api/auth/admin/logout", { method: "POST" });
                 setAuthenticated(false);
@@ -212,8 +214,8 @@ export function DjDashboardClient({
           <div
             className={`rounded-2xl border px-4 py-3 text-sm font-medium ${
               toast.type === "ok"
-                ? "border-emerald-500/40 bg-emerald-950 text-emerald-200"
-                : "border-rose-500/40 bg-rose-950 text-rose-200"
+                ? "border-[#2f7d44]/50 bg-[#2f7d44]/20 text-[#d8f3df]"
+                : "border-[#ee4d48]/50 bg-[#ee4d48]/20 text-[#ffd7d6]"
             }`}
           >
             {toast.text}
@@ -221,8 +223,8 @@ export function DjDashboardClient({
         )}
 
         {/* Currently Playing Deck */}
-        <section className="rounded-3xl border border-indigo-500/40 bg-gradient-to-br from-indigo-950 via-slate-900 to-slate-900 p-6 shadow-lg">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-indigo-300">
+        <section className="rounded-3xl border border-[#ffc72c]/50 bg-gradient-to-br from-[#2b155c] via-[#211145] to-[#160a30] p-6 shadow-lg">
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#ffc72c]">
             <Radio className="h-4 w-4 animate-pulse" />
             On Air / Currently Playing
           </div>
@@ -230,16 +232,16 @@ export function DjDashboardClient({
           {data.currentlyPlaying ? (
             <div className="mt-3 flex flex-wrap items-center justify-between gap-4">
               <div>
-                <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold text-white">
+                <h2 className="font-[family-name:var(--font-display)] text-2xl font-extrabold text-[#fffdf9]">
                   {data.currentlyPlaying.song_title}
                 </h2>
-                <p className="mt-1 text-sm text-indigo-200">
+                <p className="mt-1 text-sm text-[#e6dcf7]">
                   {data.currentlyPlaying.artist || "Unknown Artist"} • Requested
                   by {data.currentlyPlaying.student_name} (
                   {data.currentlyPlaying.student_class})
                 </p>
                 {data.currentlyPlaying.dedication && (
-                  <p className="mt-2 rounded-xl bg-white/10 px-3 py-1.5 text-xs italic text-indigo-100">
+                  <p className="mt-2 rounded-xl border border-[#ffc72c]/20 bg-[#160a30]/50 px-3 py-1.5 text-xs italic text-[#fff4d1]">
                     Dedication: &ldquo;{data.currentlyPlaying.dedication}&rdquo;
                   </p>
                 )}
@@ -262,7 +264,7 @@ export function DjDashboardClient({
                 </Button>
                 <Button
                   variant="outline"
-                  className="border-slate-700 bg-slate-800 text-slate-100 hover:bg-slate-700"
+                  className="border-[#ffc72c]/30 bg-[#3b1d7a]/60 text-[#fffdf9] hover:border-[#ffc72c]/60 hover:bg-[#3b1d7a]"
                   disabled={busy}
                   onClick={() => {
                     const reason =
@@ -280,7 +282,7 @@ export function DjDashboardClient({
               </div>
             </div>
           ) : (
-            <p className="mt-2 text-sm text-slate-400">
+            <p className="mt-2 text-sm text-[#a695c7]">
               No track currently playing. Click <strong>Start Playing</strong> on
               a song in the queue below.
             </p>
@@ -288,25 +290,25 @@ export function DjDashboardClient({
         </section>
 
         {/* Approved Queue */}
-        <section className="rounded-3xl border border-slate-800 bg-slate-900 p-5">
+        <section className="rounded-3xl border border-[#ffc72c]/20 bg-[#211145] p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h3 className="font-[family-name:var(--font-display)] text-lg font-bold text-white">
+            <h3 className="font-[family-name:var(--font-display)] text-lg font-bold text-[#fffdf9]">
               Approved Up Next ({data.queue.length})
             </h3>
             <div className="relative w-full sm:w-72">
-              <Search className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
+              <Search className="absolute left-3 top-3 h-4 w-4 text-[#a695c7]" />
               <Input
                 placeholder="Search title, artist, requester..."
-                className="h-10 border-slate-700 bg-slate-950 pl-9 text-slate-100 placeholder:text-slate-500"
+                className="h-10 border-[#ffc72c]/25 bg-[#160a30] pl-9 text-[#fffdf9] placeholder:text-[#a695c7] focus:border-[#ffc72c] focus:ring-[#ffc72c]/30"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />
             </div>
           </div>
 
-          <div className="mt-4 divide-y divide-slate-800">
+          <div className="mt-4 divide-y divide-[#ffc72c]/15">
             {filteredQueue.length === 0 ? (
-              <p className="py-8 text-center text-sm text-slate-400">
+              <p className="py-8 text-center text-sm text-[#a695c7]">
                 The approved queue is empty.
               </p>
             ) : (
@@ -318,25 +320,25 @@ export function DjDashboardClient({
                     className="flex flex-wrap items-center justify-between gap-3 py-3.5"
                   >
                     <div className="flex items-start gap-3">
-                      <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-slate-800 text-xs font-bold text-indigo-300">
+                      <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#3b1d7a] text-xs font-bold text-[#ffc72c]">
                         #{realIdx + 1}
                       </span>
                       <div>
-                        <div className="font-bold text-white">
+                        <div className="font-bold text-[#fffdf9]">
                           {song.song_title}
                           {song.artist && (
-                            <span className="font-normal text-slate-400">
+                            <span className="font-normal text-[#a695c7]">
                               {" "}
                               — {song.artist}
                             </span>
                           )}
                         </div>
-                        <p className="text-xs text-slate-400">
+                        <p className="text-xs text-[#a695c7]">
                           {song.student_name} ({song.student_class}) • ID{" "}
                           {song.id.slice(0, 8)}
                         </p>
                         {song.dedication && (
-                          <p className="mt-0.5 text-xs italic text-indigo-300">
+                          <p className="mt-0.5 text-xs italic text-[#ffc72c]/90">
                             &ldquo;{song.dedication}&rdquo;
                           </p>
                         )}
@@ -350,7 +352,7 @@ export function DjDashboardClient({
                             type="button"
                             disabled={realIdx === 0 || busy}
                             onClick={() => moveQueueItem(realIdx, -1)}
-                            className="rounded-lg border border-slate-700 p-2 text-slate-300 hover:bg-slate-800 disabled:opacity-30 cursor-pointer"
+                            className="rounded-lg border border-[#ffc72c]/25 bg-[#160a30]/50 p-2 text-[#e6dcf7] transition-colors hover:border-[#ffc72c]/60 hover:bg-[#3b1d7a] disabled:opacity-30 cursor-pointer"
                             title="Move Up"
                           >
                             <ArrowUp className="h-4 w-4" />
@@ -359,7 +361,7 @@ export function DjDashboardClient({
                             type="button"
                             disabled={realIdx === data.queue.length - 1 || busy}
                             onClick={() => moveQueueItem(realIdx, 1)}
-                            className="rounded-lg border border-slate-700 p-2 text-slate-300 hover:bg-slate-800 disabled:opacity-30 cursor-pointer"
+                            className="rounded-lg border border-[#ffc72c]/25 bg-[#160a30]/50 p-2 text-[#e6dcf7] transition-colors hover:border-[#ffc72c]/60 hover:bg-[#3b1d7a] disabled:opacity-30 cursor-pointer"
                             title="Move Down"
                           >
                             <ArrowDown className="h-4 w-4" />
@@ -369,6 +371,7 @@ export function DjDashboardClient({
 
                       <Button
                         size="sm"
+                        variant="accent"
                         disabled={Boolean(data.currentlyPlaying) || busy}
                         onClick={() =>
                           djAction(
@@ -385,7 +388,7 @@ export function DjDashboardClient({
                       <Button
                         size="sm"
                         variant="outline"
-                        className="border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700"
+                        className="border-[#ffc72c]/25 bg-[#160a30]/60 text-[#fffdf9] hover:border-[#ffc72c]/60 hover:bg-[#3b1d7a]"
                         disabled={busy}
                         onClick={() =>
                           djAction(
@@ -425,13 +428,13 @@ export function DjDashboardClient({
         </section>
 
         {/* Recent History */}
-        <section className="rounded-3xl border border-slate-800 bg-slate-900 p-5">
-          <h3 className="font-[family-name:var(--font-display)] text-base font-bold text-slate-200">
+        <section className="rounded-3xl border border-[#ffc72c]/20 bg-[#211145] p-5">
+          <h3 className="font-[family-name:var(--font-display)] text-base font-bold text-[#fffdf9]">
             Recent Played / Skipped / Rejected
           </h3>
-          <div className="mt-3 divide-y divide-slate-800 text-xs">
+          <div className="mt-3 divide-y divide-[#ffc72c]/15 text-xs">
             {data.history.length === 0 ? (
-              <p className="py-4 text-slate-500">No history yet.</p>
+              <p className="py-4 text-[#a695c7]">No history yet.</p>
             ) : (
               data.history.map((item) => (
                 <div
@@ -439,10 +442,10 @@ export function DjDashboardClient({
                   className="flex items-center justify-between gap-2 py-2.5"
                 >
                   <div>
-                    <span className="font-semibold text-slate-100">
+                    <span className="font-semibold text-[#fffdf9]">
                       {item.song_title}
                     </span>{" "}
-                    <span className="text-slate-400">
+                    <span className="text-[#a695c7]">
                       ({item.student_name})
                     </span>
                   </div>
